@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/page-header";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
@@ -17,9 +18,13 @@ async function fetchPublicMajors(): Promise<{ ok: true; data: MajorRow[] } | { o
   return { ok: true, data: majors };
 }
 
-export default async function PublicMajorsPage({ searchParams }: { searchParams: Promise<{ university?: string }> }) {
+async function PublicMajorsContent({ searchParams }: { searchParams: Promise<{ university?: string }> }) {
   const result = await fetchPublicMajors();
   const universities = [...new Set(result.data.map((major) => major.university))].sort();
   const selectedUniversity = (await searchParams).university ?? "";
-  return <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24"><PageHeader title="Jurusan Universitas" description="Jelajahi jurusan yang tersedia dari seluruh universitas mitra." />{!result.ok && <p className="mt-8 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700">Data jurusan belum dapat dimuat.</p>}{result.ok && result.data.length === 0 ? <Card className="mt-10"><p className="py-8 text-center text-sm text-muted">Belum ada jurusan aktif yang tersedia.</p></Card> : <MajorDirectory majors={result.data} universities={universities} initialUniversity={selectedUniversity} />}</div>;
+  return <>{!result.ok && <p className="mt-8 rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700">Data jurusan belum dapat dimuat.</p>}{result.ok && result.data.length === 0 ? <Card className="mt-8"><p className="py-8 text-center text-sm text-muted">Belum ada jurusan aktif yang tersedia.</p></Card> : <MajorDirectory majors={result.data} universities={universities} initialUniversity={selectedUniversity} />}</>;
+}
+
+export default function PublicMajorsPage({ searchParams }: { searchParams: Promise<{ university?: string }> }) {
+  return <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24"><PageHeader title="Jurusan Universitas" description="Jelajahi jurusan yang tersedia dari seluruh universitas mitra." /><Suspense fallback={<div className="mt-8 overflow-hidden rounded-xl border border-border bg-surface"><div className="h-12 animate-pulse bg-background-alt" /><div className="h-96 animate-pulse bg-background-alt/50" /></div>}><PublicMajorsContent searchParams={searchParams} /></Suspense></div>;
 }
