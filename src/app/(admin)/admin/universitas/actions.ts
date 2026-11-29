@@ -32,7 +32,9 @@ export async function fetchUniversities() {
       if (majorError) throw new Error(majorError.message);
       majors = count ?? 0;
     }
-    return { ...university, faculties: faculties ?? 0, majors, intakes: 0 } as University;
+    const { count: intakes, error: intakeError } = await supabase.from("intakes").select("id", { count: "exact", head: true }).eq("university_id", university.id);
+    if (intakeError) throw new Error(intakeError.message);
+    return { ...university, faculties: faculties ?? 0, majors, intakes: intakes ?? 0 } as University;
   }));
   return { ok: true as const, data: universities };
 }
