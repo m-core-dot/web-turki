@@ -18,7 +18,8 @@ async function sendText(input: { phone: string; text: string; recipient: string;
   const phone = normalizeWhatsAppPhone(input.phone);
   const log = async (status: "sent" | "failed", errorMessage?: string, messageId?: string) => {
     const { getSupabaseAdminClient } = await import("@/lib/supabase/server");
-    await getSupabaseAdminClient().from("notification_logs").insert({ recipient: input.recipient, template: input.template, channel: "WhatsApp", status, registration_number: input.registrationNumber, error_message: errorMessage, message_id: messageId });
+    const { error } = await getSupabaseAdminClient().from("notification_logs").insert({ recipient: input.recipient, template: input.template, channel: "WhatsApp", status, registration_number: input.registrationNumber, error_message: errorMessage, message_id: messageId });
+    if (error) console.error("Failed to save notification log", error.message);
   };
   if (!apiKey || !deviceKey) { await log("failed", "Konfigurasi Omnichat belum tersedia."); return { ok: false as const, message: "Konfigurasi Omnichat belum tersedia." }; }
   if (!phone || phone.length < 10) { await log("failed", "Nomor WhatsApp peserta tidak valid."); return { ok: false as const, message: "Nomor WhatsApp peserta tidak valid." }; }
