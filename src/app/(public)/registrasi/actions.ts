@@ -2,6 +2,7 @@
 
 import { createRegistration } from "@/lib/registrations";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
+import { sendRegistrationWhatsApp } from "@/lib/omnichat";
 
 export async function checkPublicNik(nik: string) {
   const { data, error } = await getSupabaseAdminClient().from("registrations").select("status").eq("nik", nik).neq("status", "rejected").maybeSingle();
@@ -99,7 +100,9 @@ export async function submitPublicRegistration(values: Record<string, string | s
       if (error.code === "23514") return { ok: false as const, message: "Data pembayaran tidak sesuai aturan database. Pastikan migration pembayaran sudah diterapkan." };
       return { ok: false as const, message: error.message || "Registrasi gagal disimpan. Coba lagi." };
     }
-    return { ok: true as const, data };
+    const whatsapp = await sendRegistrationWhatsApp({ phone: input.values.phone, participantName: input.values.fullName });
+    if (!whatsapp.ok) console.error("Registration saved but WhatsApp notification failed", whatsapp.message);
+    return { ok: true as const, data, whatsappSent: whatsapp.ok };
   } catch (error) {
     console.error("Invalid public registration", error);
     return { ok: false as const, message: "Data registrasi belum lengkap atau tidak valid." };

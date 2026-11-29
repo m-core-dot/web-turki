@@ -1,6 +1,7 @@
 "use server";
 
 import { getSupabaseAdminClient, getSupabaseServerClient, defaultPassword } from "@/lib/supabase/server";
+import { sendRegistrationApprovedWhatsApp } from "@/lib/omnichat";
 
 async function writeAuditLog(action: string, target: string) {
   const admin = getSupabaseAdminClient();
@@ -127,7 +128,7 @@ export async function uploadParticipantDocument(registrationNumber: string, docu
 
 export async function approveRegistration(registrationNumber: string) {
   const supabase = getSupabaseAdminClient();
-  const { data: registration, error: lookupError } = await supabase.from("registrations").select("id, email, nik, status, full_name, batch, proof_file_name, proof_drive_file_id, proof_drive_url, proof_storage_path").eq("registration_number", registrationNumber).single();
+  const { data: registration, error: lookupError } = await supabase.from("registrations").select("id, email, nik, whatsapp_phone, status, full_name, batch, proof_file_name, proof_drive_file_id, proof_drive_url, proof_storage_path").eq("registration_number", registrationNumber).single();
   if (lookupError || !registration) return { ok: false as const, message: "Registrasi tidak ditemukan." };
   if (registration.status === "approved") return { ok: false as const, message: "Registrasi sudah disetujui sebelumnya." };
   if (!registration.proof_file_name && !registration.proof_drive_file_id && !registration.proof_drive_url && !registration.proof_storage_path) {
@@ -159,7 +160,9 @@ export async function approveRegistration(registrationNumber: string) {
   }
 
   await writeAuditLog("Menyetujui registrasi", registrationNumber);
-  return { ok: true as const, login: email, temporaryPassword: defaultPassword, nik: registration.nik };
+  const whatsapp = await sendRegistrationApprovedWhatsApp({ phone: registration.whatsapp_phone, participantName: registration.full_name, email, nik: registration.nik, temporaryPassword: defaultPassword });
+  if (!whatsapp.ok) console.error("Registration approved but WhatsApp notification failed", whatsapp.message);
+  return { ok: true as const, login: email, temporaryPassword: defaultPassword, nik: registration.nik, whatsappSent: whatsapp.ok };
 }
 
 export async function updateInternalNote(registrationNumber: string, note: string) {

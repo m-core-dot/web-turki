@@ -2,6 +2,18 @@
 
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
+export async function resolveLoginIdentifier(identifier: string): Promise<string | null> {
+  const value = identifier.trim();
+  if (!value) return null;
+  const admin = getSupabaseAdminClient();
+  const { data: staff } = await admin.from("staff").select("email").ilike("email", value).not("email", "is", null).maybeSingle();
+  if (staff?.email) return staff.email;
+  const { data: participantByNik } = await admin.from("registrations").select("email").eq("nik", value).maybeSingle();
+  if (participantByNik?.email) return participantByNik.email;
+  const { data: participantByEmail } = await admin.from("registrations").select("email").ilike("email", value).maybeSingle();
+  return participantByEmail?.email ?? null;
+}
+
 export async function checkMustChangePassword(userId: string): Promise<boolean> {
   const admin = getSupabaseAdminClient();
 
