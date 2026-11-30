@@ -10,6 +10,8 @@ export type FacultyMajor = {
   university: string;
   degree: string;
   status: "active" | "inactive";
+  semesterFee: number | null;
+  currency: string;
   type: "faculty" | "major";
 };
 
@@ -34,7 +36,7 @@ async function nextCode(table: "faculties" | "majors", prefix: "FAC" | "MJR", rp
   return generateFallbackCode(table, prefix);
 }
 
-export async function createFacultyMajor(values: { name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive" }) {
+export async function createFacultyMajor(values: { name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }) {
   const supabase = getSupabaseAdminClient();
   const { data: faculty, error: facultyError } = await supabase
     .from("faculties")
@@ -73,12 +75,13 @@ export async function createFacultyMajor(values: { name: string; universityId: s
     name: values.name,
     degree: values.degree,
     status: values.status,
+    semester_fee: values.semesterFee,
   });
   if (majorError) throw new Error(majorError.message);
   return { ok: true as const };
 }
 
-export async function importFacultyMajors(rows: Array<{ name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive" }>) {
+export async function importFacultyMajors(rows: Array<{ name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }>) {
   for (const row of rows) {
     await createFacultyMajor(row);
   }
@@ -88,14 +91,14 @@ export async function importFacultyMajors(rows: Array<{ name: string; university
 export async function fetchFacultyMajors() {
   const { data, error } = await getSupabaseAdminClient()
     .from("majors")
-    .select("id, code, name, degree, status, faculties!inner(name, universities!inner(name))")
+    .select("id, code, name, degree, status, semester_fee, faculties!inner(name, universities!inner(name))")
     .order("name");
   if (error) return { ok: false as const, message: error.message, data: [] as FacultyMajor[] };
   return {
     ok: true as const,
     data: (data ?? []).map((item) => {
       const faculty = item.faculties as unknown as { name: string; universities: { name: string } };
-      return { id: item.id, code: item.code, name: item.name, degree: item.degree, status: item.status, faculty: faculty.name, university: faculty.universities.name, type: "major" as const };
+      return { id: item.id, code: item.code, name: item.name, degree: item.degree, status: item.status, semesterFee: item.semester_fee, currency: "TRY", faculty: faculty.name, university: faculty.universities.name, type: "major" as const };
     }),
   };
 }

@@ -1,0 +1,31 @@
+"use server";
+
+import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/server";
+
+const requiredDocuments = ["Foto", "Paspor", "KTP", "Ijazah", "Transkrip Ijazah", "Transkrip Nilai Semester 1-6"];
+
+export async function submitUniversityApplication(intakeId: string, majorIds: string[]) {
+  if (majorIds.length < 1 || majorIds.length > 5) return { error: "Pilih 1 sampai 5 jurusan." };
+  const server = await getSupabaseServerClient();
+  const { data: { user } } = await server.auth.getUser();
+  if (!user) return { error: "Sesi peserta tidak ditemukan." };
+  const admin = getSupabaseAdminClient();
+  const { data: registration } = await admin.from("registrations").select("registration_number").eq("auth_user_id", user.id).maybeSingle();
+  if (!registration) return { error: "Data registrasi peserta tidak ditemukan." };
+  const { data: intake } = await admin.from("intakes").select("id, code, university_id, open_date, close_date").eq("code", intakeId).maybeSingle();
+  const today = new Date().toISOString().slice(0, 10);
+  if (!intake || !intake.open_date || !intake.close_date || today < intake.open_date || today > intake.close_date) return { error: "Intake ini sedang tidak dibuka." };
+  const { data: documents, error: documentError } = await admin.from("participant_documents").select("document_type, status").eq("registration_number", registration.registration_number).in("document_type", requiredDocuments);
+  if (documentError) return { error: documentError.message };
+  const incomplete = requiredDocuments.filter((type) => !documents?.some((doc) => doc.document_type === type && doc.status === "approved"));
+  if (incomplete.length > 0) return { error: `Dokumen wajib belum disetujui: ${incomplete.join(", ")}.` };
+  const { data: majors, error: majorError } = await admin.from("majors").select("id, faculties!inner(university_id)").in("id", majorIds);
+  if (majorError || !majors || majors.length !== majorIds.length) return { error: "Jurusan yang dipilih tidak valid." };
+  const universities = new Set(majors.map((major) => { const faculty = Array.isArray(major.faculties) ? major.faculties[0] : major.faculties; return faculty?.university_id; }));
+  if (universities.size !== 1 || !universities.has(intake.university_id)) return { error: "Semua jurusan harus berasal dari universitas pada intake ini." };
+  const { data: application, error } = await admin.from("university_applications").insert({ registration_number: registration.registration_number, intake_id: intake.id, status: "submitted" }).select("id").single();
+  if (error) return { error: error.message };
+  const { error: preferenceError } = await admin.from("university_application_majors").insert(majorIds.map((majorId, index) => ({ application_id: application.id, major_id: majorId, preference_order: index + 1 })));
+  if (preferenceError) { await admin.from("university_applications").delete().eq("id", application.id); return { error: preferenceError.message }; }
+  return { error: null };
+}

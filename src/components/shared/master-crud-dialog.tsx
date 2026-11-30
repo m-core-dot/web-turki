@@ -10,7 +10,7 @@ import { Select } from "@/components/ui/select";
 export type CrudField = {
   name: string;
   label: string;
-  type?: "text" | "date" | "date-or-text" | "select";
+  type?: "text" | "number" | "date" | "date-or-text" | "select";
   placeholder?: string;
   options?: { value: string; label: string }[];
   searchable?: boolean;

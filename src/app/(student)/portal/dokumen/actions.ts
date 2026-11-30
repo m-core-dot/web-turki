@@ -17,8 +17,8 @@ const documentTypes = [
   { type: "Paspor", description: "Paspor dengan masa berlaku minimal 1 tahun" },
   { type: "KTP", description: "Kartu Tanda Penduduk" },
   { type: "Ijazah", description: "Ijazah pendidikan terakhir" },
-  { type: "Transkrip Nilai", description: "Transkrip nilai pendidikan terakhir" },
-  { type: "Surat Rekomendasi", description: "Opsional untuk program tertentu" },
+  { type: "Transkrip Ijazah", description: "Transkrip nilai yang menyertai ijazah" },
+  { type: "Transkrip Nilai Semester 1-6", description: "Rekap nilai semester 1 sampai 6 (kelas 10-12)" },
 ] as const;
 
 async function getRegistration() {
