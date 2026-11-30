@@ -19,7 +19,12 @@ const documentTypes = [
   { type: "Ijazah", description: "Ijazah pendidikan terakhir" },
   { type: "Transkrip Ijazah", description: "Transkrip nilai yang menyertai ijazah" },
   { type: "Transkrip Nilai Semester 1-6 (kelas 10-12)", description: "Rekap nilai semester 1 sampai 6 (kelas 10-12)" },
-] as const;
+ ] as const;
+
+function matchesDocumentType(value: string, expected: string) {
+  if (value === expected) return true;
+  return expected === "Transkrip Nilai Semester 1-6 (kelas 10-12)" && ["Transkrip Nilai Semester 1-6", "Transkrip Nilai"].includes(value);
+}
 
 async function getRegistration() {
   const server = await getSupabaseServerClient();
@@ -49,7 +54,7 @@ export async function getDocuments() {
   if (error) return { data: [], error: error.message };
 
   const documents = documentTypes.map((definition) => {
-    const document = stored?.find((item) => item.document_type === definition.type);
+    const document = stored?.find((item) => matchesDocumentType(item.document_type, definition.type));
     const status: StudentDocument["status"] = document?.status === "revision" || document?.status === "rejected"
       ? "needs_revision"
       : document?.status === "approved" ? "approved"

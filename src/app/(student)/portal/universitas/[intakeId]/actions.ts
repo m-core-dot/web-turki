@@ -9,6 +9,19 @@ function matchesDocumentType(value: string, expected: string) {
   return expected === "Transkrip Nilai Semester 1-6 (kelas 10-12)" && ["Transkrip Nilai Semester 1-6", "Transkrip Nilai"].includes(value);
 }
 
+export async function getExistingApplication(intakeId: string) {
+  const server = await getSupabaseServerClient();
+  const { data: { user } } = await server.auth.getUser();
+  if (!user) return { error: null, data: null };
+  const admin = getSupabaseAdminClient();
+  const { data: registration } = await admin.from("registrations").select("registration_number").eq("auth_user_id", user.id).maybeSingle();
+  if (!registration) return { error: null, data: null };
+  const { data: intake } = await admin.from("intakes").select("id").eq("code", intakeId).maybeSingle();
+  if (!intake) return { error: null, data: null };
+  const { data: application, error } = await admin.from("university_applications").select("id, status, university_application_majors(preference_order, major_id, majors(id, name, degree, semester_fee, faculties(name)))").eq("registration_number", registration.registration_number).eq("intake_id", intake.id).maybeSingle();
+  return { error: error?.message ?? null, data: application };
+}
+
 export async function getApplicationDocumentStatuses() {
   const server = await getSupabaseServerClient();
   const { data: { user } } = await server.auth.getUser();
@@ -16,7 +29,7 @@ export async function getApplicationDocumentStatuses() {
   const admin = getSupabaseAdminClient();
   const { data: registration } = await admin.from("registrations").select("registration_number").eq("auth_user_id", user.id).maybeSingle();
   if (!registration) return { error: "Data registrasi peserta tidak ditemukan.", data: [] as Array<{ type: string; status: string }> };
-  const { data, error } = await admin.from("participant_documents").select("document_type, status").eq("registration_number", registration.registration_number).in("document_type", requiredDocuments);
+  const { data, error } = await admin.from("participant_documents").select("document_type, status").eq("registration_number", registration.registration_number).in("document_type", [...requiredDocuments, "Transkrip Nilai Semester 1-6", "Transkrip Nilai"]);
   if (error) return { error: error.message, data: [] as Array<{ type: string; status: string }> };
   return { error: null, data: requiredDocuments.map((type) => ({ type, status: data?.find((item) => matchesDocumentType(item.document_type, type))?.status ?? "not_uploaded" })) };
 }
