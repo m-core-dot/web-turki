@@ -2,7 +2,24 @@
 
 import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/server";
 
-const requiredDocuments = ["Foto", "Paspor", "KTP", "Ijazah", "Transkrip Ijazah", "Transkrip Nilai Semester 1-6"];
+const requiredDocuments = ["Foto", "Paspor", "KTP", "Ijazah", "Transkrip Ijazah", "Transkrip Nilai Semester 1-6 (kelas 10-12)"];
+
+function matchesDocumentType(value: string, expected: string) {
+  if (value === expected) return true;
+  return expected === "Transkrip Nilai Semester 1-6 (kelas 10-12)" && ["Transkrip Nilai Semester 1-6", "Transkrip Nilai"].includes(value);
+}
+
+export async function getApplicationDocumentStatuses() {
+  const server = await getSupabaseServerClient();
+  const { data: { user } } = await server.auth.getUser();
+  if (!user) return { error: "Sesi peserta tidak ditemukan.", data: [] as Array<{ type: string; status: string }> };
+  const admin = getSupabaseAdminClient();
+  const { data: registration } = await admin.from("registrations").select("registration_number").eq("auth_user_id", user.id).maybeSingle();
+  if (!registration) return { error: "Data registrasi peserta tidak ditemukan.", data: [] as Array<{ type: string; status: string }> };
+  const { data, error } = await admin.from("participant_documents").select("document_type, status").eq("registration_number", registration.registration_number).in("document_type", requiredDocuments);
+  if (error) return { error: error.message, data: [] as Array<{ type: string; status: string }> };
+  return { error: null, data: requiredDocuments.map((type) => ({ type, status: data?.find((item) => matchesDocumentType(item.document_type, type))?.status ?? "not_uploaded" })) };
+}
 
 export async function submitUniversityApplication(intakeId: string, majorIds: string[]) {
   if (majorIds.length < 1 || majorIds.length > 5) return { error: "Pilih 1 sampai 5 jurusan." };
@@ -15,9 +32,9 @@ export async function submitUniversityApplication(intakeId: string, majorIds: st
   const { data: intake } = await admin.from("intakes").select("id, code, university_id, open_date, close_date").eq("code", intakeId).maybeSingle();
   const today = new Date().toISOString().slice(0, 10);
   if (!intake || !intake.open_date || !intake.close_date || today < intake.open_date || today > intake.close_date) return { error: "Intake ini sedang tidak dibuka." };
-  const { data: documents, error: documentError } = await admin.from("participant_documents").select("document_type, status").eq("registration_number", registration.registration_number).in("document_type", requiredDocuments);
+  const { data: documents, error: documentError } = await admin.from("participant_documents").select("document_type, status").eq("registration_number", registration.registration_number).in("document_type", [...requiredDocuments, "Transkrip Nilai Semester 1-6", "Transkrip Nilai"]);
   if (documentError) return { error: documentError.message };
-  const incomplete = requiredDocuments.filter((type) => !documents?.some((doc) => doc.document_type === type && doc.status === "approved"));
+    const incomplete = requiredDocuments.filter((type) => !documents?.some((doc) => matchesDocumentType(doc.document_type, type) && doc.status === "approved"));
   if (incomplete.length > 0) return { error: `Dokumen wajib belum disetujui: ${incomplete.join(", ")}.` };
   const { data: majors, error: majorError } = await admin.from("majors").select("id, faculties!inner(university_id)").in("id", majorIds);
   if (majorError || !majors || majors.length !== majorIds.length) return { error: "Jurusan yang dipilih tidak valid." };

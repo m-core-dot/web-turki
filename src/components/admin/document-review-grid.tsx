@@ -16,18 +16,24 @@ type DocumentItem = { name: string; description: string; status: DocumentStatus;
 const definitions = [
   ["Foto", "Pas foto formal terbaru"], ["Paspor", "Paspor dengan masa berlaku minimal 1 tahun"], ["KTP", "Kartu Tanda Penduduk"], ["Ijazah", "Ijazah pendidikan terakhir"], ["Transkrip Ijazah", "Transkrip nilai ijazah pendidikan terakhir"], ["Transkrip Nilai Semester 1-6 (kelas 10-12)", "Transkrip nilai semester 1 sampai 6 kelas 10 sampai 12"],
 ] as const;
-const labels: Record<DocumentStatus, string> = { approved: "Disetujui", revision: "Perlu revisi", rejected: "Ditolak", not_uploaded: "Belum diunggah" };
+
+function matchesDocumentType(value: string, expected: string) {
+  if (value === expected) return true;
+  return expected === "Transkrip Nilai Semester 1-6 (kelas 10-12)" && ["Transkrip Nilai Semester 1-6", "Transkrip Nilai"].includes(value);
+}
+const labels: Record<DocumentStatus, string> = { approved: "Disetujui", pending_review: "Menunggu review", revision: "Perlu revisi", rejected: "Ditolak", not_uploaded: "Belum diunggah" };
 
 function isPdf(fileName?: string | null) {
   return fileName?.toLowerCase().endsWith(".pdf") ?? false;
 }
 
 function getDisplayStatus(document: DocumentItem) {
-  return document.status === "not_uploaded" && document.file ? "Menunggu review" : labels[document.status];
+  if (document.status === "not_uploaded" && document.file) return "Menunggu review";
+  return labels[document.status] ?? "Belum diunggah";
 }
 
 export function DocumentReviewGrid({ registrationNumber, documents: storedDocuments = [] }: { registrationNumber: string; documents?: ParticipantDocument[] }) {
-  const [documents, setDocuments] = useState<DocumentItem[]>(() => definitions.map(([name, description]) => { const stored = storedDocuments.find((item) => item.document_type === name); return { name, description, status: stored?.status ?? "not_uploaded", file: stored?.file_name ?? null, fileUrl: stored?.drive_url ?? null, revisionUploaded: false, id: stored?.id ?? null, revisionNumber: stored?.revision_number ?? 0 }; }));
+  const [documents, setDocuments] = useState<DocumentItem[]>(() => definitions.map(([name, description]) => { const stored = storedDocuments.find((item) => matchesDocumentType(item.document_type, name)); return { name, description, status: stored?.status === "not_uploaded" && stored.file_name ? "pending_review" : stored?.status ?? "not_uploaded", file: stored?.file_name ?? null, fileUrl: stored?.drive_url ?? null, revisionUploaded: false, id: stored?.id ?? null, revisionNumber: stored?.revision_number ?? 0 }; }));
   const [revisionDocument, setRevisionDocument] = useState<DocumentItem | null>(null); const [revisionNote, setRevisionNote] = useState(""); const [uploadDocument, setUploadDocument] = useState<DocumentItem | null>(null); const [uploadFile, setUploadFile] = useState<File | null>(null); const [previewDocument, setPreviewDocument] = useState<DocumentItem | null>(null); const [previewLoading, setPreviewLoading] = useState(false);
   const updateStatus = async (document: DocumentItem, status: "approved" | "rejected") => { if (document.id) { const result = await reviewParticipantDocument(document.id, status); if (!result.ok) return toast({ title: "Gagal memperbarui status", description: result.message, variant: "danger" }); } setDocuments((current) => current.map((item) => item.name === document.name ? { ...item, status } : item)); toast({ title: `${document.name}: ${labels[status]}`, description: "Status dokumen diperbarui.", variant: status === "approved" ? "success" : "warning" }); };
   const requestRevision = async () => { if (!revisionDocument || !revisionNote.trim()) return; if (revisionDocument.id) { const result = await reviewParticipantDocument(revisionDocument.id, "revision", revisionNote); if (!result.ok) return toast({ title: "Gagal meminta revisi", description: result.message, variant: "danger" }); } setDocuments((current) => current.map((item) => item.name === revisionDocument.name ? { ...item, status: "revision", revisionNumber: item.revisionNumber + 1 } : item)); setRevisionDocument(null); setRevisionNote(""); };

@@ -18,7 +18,7 @@ const documentTypes = [
   { type: "KTP", description: "Kartu Tanda Penduduk" },
   { type: "Ijazah", description: "Ijazah pendidikan terakhir" },
   { type: "Transkrip Ijazah", description: "Transkrip nilai yang menyertai ijazah" },
-  { type: "Transkrip Nilai Semester 1-6", description: "Rekap nilai semester 1 sampai 6 (kelas 10-12)" },
+  { type: "Transkrip Nilai Semester 1-6 (kelas 10-12)", description: "Rekap nilai semester 1 sampai 6 (kelas 10-12)" },
 ] as const;
 
 async function getRegistration() {

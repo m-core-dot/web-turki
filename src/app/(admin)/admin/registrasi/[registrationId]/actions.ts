@@ -86,7 +86,7 @@ export type ParticipantDocument = {
   file_name: string | null;
   drive_file_id: string | null;
   drive_url: string | null;
-  status: "approved" | "revision" | "rejected" | "not_uploaded";
+  status: "approved" | "pending_review" | "revision" | "rejected" | "not_uploaded";
   revision_number: number;
   revision_note: string | null;
 };
