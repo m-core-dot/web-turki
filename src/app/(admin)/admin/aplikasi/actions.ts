@@ -11,7 +11,7 @@ export async function fetchApplications() {
   return { ok: true as const, data: (data ?? []).map((item) => { const registration = Array.isArray(item.registrations) ? item.registrations[0] : item.registrations; const intake = Array.isArray(item.intakes) ? item.intakes[0] : item.intakes; const university = intake?.universities && (Array.isArray(intake.universities) ? intake.universities[0] : intake.universities); const choices = (item.university_application_majors ?? []).sort((a, b) => a.preference_order - b.preference_order).map((choice) => { const major = Array.isArray(choice.majors) ? choice.majors[0] : choice.majors; return major?.name; }).filter(Boolean); return { id: item.id, applicationNumber: item.application_number, student: registration?.full_name ?? item.registration_number, university: university?.name ?? "-", intake: intake?.name ?? "-", majors: choices.join(", "), submittedAt: new Date(item.submitted_at).toLocaleDateString("id-ID"), status: item.status }; }) };
 }
 
-export async function updateApplicationStatus(id: string, status: "under_review" | "sent_to_university" | "accepted" | "rejected") {
+export async function updateApplicationStatus(id: string, status: "submitted" | "under_review" | "sent_to_university" | "accepted" | "rejected") {
   const { error } = await getSupabaseAdminClient().from("university_applications").update({ status, reviewed_at: new Date().toISOString() }).eq("id", id);
   return error ? { error: error.message } : { error: null };
 }
