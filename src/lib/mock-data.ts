@@ -251,6 +251,7 @@ export const applicationStatusConfig: Record<
   draft: { label: "Draft", variant: "default" },
   submitted: { label: "Dikirim", variant: "info" },
   under_review: { label: "Sedang Direview", variant: "warning" },
+  sent_to_university: { label: "Diproses ke kampus", variant: "success" },
   accepted: { label: "Diterima", variant: "success" },
   rejected: { label: "Ditolak", variant: "danger" },
   waitlisted: { label: "Waitlist", variant: "warning" },

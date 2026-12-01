@@ -9,7 +9,7 @@ import type { RegistrationStatus, DocumentStatus, ApplicationStatus, PaymentStat
 
 type Status = RegistrationStatus | DocumentStatus | ApplicationStatus | PaymentStatus;
 
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusBadge({ status }: { status: Status | string }) {
   const config =
     status in registrationStatusConfig
       ? registrationStatusConfig[status as RegistrationStatus]
@@ -18,5 +18,6 @@ export function StatusBadge({ status }: { status: Status }) {
         : status in applicationStatusConfig
           ? applicationStatusConfig[status as ApplicationStatus]
           : paymentStatusConfig[status as PaymentStatus];
-  return <Badge variant={config.variant} dot>{config.label}</Badge>;
+  const safeConfig = config ?? { label: status.replaceAll("_", " "), variant: "default" as const };
+  return <Badge variant={safeConfig.variant} dot>{safeConfig.label}</Badge>;
 }

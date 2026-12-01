@@ -41,6 +41,7 @@ export type ApplicationStatus =
   | "draft"
   | "submitted"
   | "under_review"
+  | "sent_to_university"
   | "accepted"
   | "rejected"
   | "waitlisted"
