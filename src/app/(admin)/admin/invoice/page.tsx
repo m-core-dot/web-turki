@@ -219,7 +219,11 @@ export default function InvoicePage() {
           key: "actions",
           label: "Aksi",
           className: "w-24 text-right",
-          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={() => window.print()} />,
+          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={async () => {
+            viewInvoice(item);
+            await new Promise<void>((resolve) => window.setTimeout(resolve, 150));
+            await downloadInvoicePdf();
+          }} />,
         },
       ]}
     />
