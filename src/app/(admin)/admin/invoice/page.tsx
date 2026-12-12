@@ -253,8 +253,8 @@ export default function InvoicePage() {
         <div>
           <h4 className="mb-3 text-sm font-semibold text-foreground">Detail Tagihan</h4>
           <div className="overflow-hidden rounded-lg border border-border">
-            <div className="invoice-line bg-background-alt px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted"><span>Deskripsi</span><span className="w-36 shrink-0 text-right">Harga</span></div>
-                        {draft.items.map((item, index) => <div className="invoice-line border-t border-border px-4 py-3 text-sm" key={`${item.detail}-${index}`}><span className="min-w-0 flex-1 text-foreground">{item.detail}</span><span className="w-36 shrink-0 text-right font-medium tabular-nums text-foreground">{formatAmount(parseAmount(item.price))}</span></div>)}
+            <div className="grid grid-cols-[minmax(0,1fr)_144px] items-center gap-6 bg-background-alt px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted"><span>Deskripsi</span><span className="text-right">Harga</span></div>
+                                    {draft.items.map((item, index) => <div className="grid grid-cols-[minmax(0,1fr)_144px] items-center gap-6 border-t border-border px-4 py-3 text-sm" key={`${item.detail}-${index}`}><span className="min-w-0 text-foreground">{item.detail}</span><span className="text-right font-medium tabular-nums text-foreground">{formatAmount(parseAmount(item.price))}</span></div>)}
             <div className="flex items-center justify-between border-t-2 border-primary-100 bg-primary-50 px-4 py-4"><span className="font-semibold text-foreground">Total Tagihan</span><span className="text-xl font-bold text-primary-700">{formatAmount(total)}</span></div>
           </div>
         </div>
