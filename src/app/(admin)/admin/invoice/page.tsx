@@ -86,10 +86,29 @@ export default function InvoicePage() {
     if (!preview) return;
     const printWindow = window.open("", "_blank", "width=900,height=700");
     if (!printWindow) return;
-    printWindow.document.write(`<!doctype html><html><head><title>Invoice ${draft.name}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;padding:32px}#invoice-preview{max-width:760px;margin:auto}button{display:none!important}.text-muted{color:#64748b}.text-primary-700{color:#037a74}.bg-primary-50{background:#effcf9}.bg-background-alt{background:#f8fafc}.border-border{border-color:#e2e8f0}.border{border-width:1px;border-style:solid}.border-b{border-bottom:1px solid #e2e8f0}.border-t{border-top:1px solid #e2e8f0}.border-t-2{border-top:2px solid #ccfbf1}.rounded-lg{border-radius:8px}.rounded-xl{border-radius:12px}.p-4{padding:16px}.p-6{padding:24px}.px-4{padding-left:16px;padding-right:16px}.py-3{padding-top:12px;padding-bottom:12px}.py-4{padding-top:16px;padding-bottom:16px}.pb-5{padding-bottom:20px}.mt-1{margin-top:4px}.mt-2{margin-top:8px}.mb-3{margin-bottom:12px}.space-y-6>*+*{margin-top:24px}.grid{display:grid}.grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}.invoice-line{display:flex;align-items:center;justify-content:space-between;gap:24px}.invoice-line span:last-child{white-space:nowrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.flex{display:flex}.text-right{text-align:right}.text-xs{font-size:12px}.text-sm{font-size:14px}.text-lg{font-size:18px}.text-xl{font-size:20px}.text-2xl{font-size:24px}.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.tracking-wide{letter-spacing:.05em}.tracking-\[0\.2em\]{letter-spacing:.2em}@media print{body{padding:0}}</style></head><body>${preview.outerHTML}</body></html>`);
+    const stylesheets = Array.from(document.styleSheets)
+      .map((stylesheet) => stylesheet.href)
+      .filter((href): href is string => Boolean(href))
+      .map((href) => `<link rel="stylesheet" href="${href}">`)
+      .join("");
+    printWindow.document.write(`<!doctype html><html><head><title>Invoice ${draft.name}</title>${stylesheets}<style>
+      @page { margin: 16mm; size: A4; }
+      body { margin: 0; background: white; }
+      #invoice-preview { width: 100%; max-width: 760px; margin: 0 auto; box-shadow: none !important; }
+      .print\\:border-0 { border: 0 !important; }
+      .print\\:shadow-none { box-shadow: none !important; }
+      @media print { body { padding: 0; } }
+    </style></head><body>${preview.outerHTML}</body></html>`);
     printWindow.document.close();
-    printWindow.focus();
-    printWindow.print();
+    const print = () => {
+      printWindow.focus();
+      printWindow.print();
+    };
+    if (printWindow.document.readyState === "complete") {
+      window.setTimeout(print, 250);
+    } else {
+      printWindow.addEventListener("load", () => window.setTimeout(print, 250), { once: true });
+    }
   };
 
   return (
