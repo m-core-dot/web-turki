@@ -216,13 +216,13 @@ export default function InvoicePage() {
           </div>
         </div>
         <div className="space-y-4 border-t border-border pt-5 text-sm text-muted">
-          <p>Dokumen ini dibuat secara otomatis oleh sistem resmi <strong className="font-semibold text-foreground">Mumtaza Turki</strong> dan dinyatakan sah tanpa tanda tangan.</p>
           <div className="rounded-lg bg-background-alt p-4">
             <p className="font-semibold text-foreground">Informasi Pembayaran</p>
             <p className="mt-2">Bank Syariah Indonesia (BSI)</p>
             <p>Yayasan Mumtaza Bakti Mulya</p>
             <p>No. Rek: <span className="font-semibold text-foreground">7125563397</span></p>
           </div>
+          <p>Dokumen ini dibuat secara otomatis oleh sistem resmi <strong className="font-semibold text-foreground">Mumtaza Turki</strong> dan dinyatakan sah tanpa tanda tangan.</p>
         </div>
       </div>
     </Dialog>
