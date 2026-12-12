@@ -39,7 +39,7 @@ export default function InvoicePage() {
   const draftInvoiceNumber = `INV-DRAFT-${String(invoices.length + 1).padStart(3, "0")}`;
   const verificationUrl = typeof window === "undefined"
     ? ""
-    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, issuedAt: new Date().toISOString() }))}`;
+    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt: new Date().toISOString() }))}`;
 
   useEffect(() => {
     if (!isPreviewOpen || !verificationUrl) return;
