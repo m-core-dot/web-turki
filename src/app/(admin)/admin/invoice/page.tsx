@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import QRCode from "qrcode";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
@@ -120,6 +119,25 @@ export default function InvoicePage() {
     });
     document.body.appendChild(capture);
     try {
+      const logo = capture.querySelector<HTMLImageElement>('img[alt="Mumtaza Turkiye"]');
+      if (logo) {
+        const response = await fetch("/logo.png");
+        const logoBlob = await response.blob();
+        const logoDataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(logoBlob);
+        });
+        logo.src = logoDataUrl;
+        Object.assign(logo.style, {
+          display: "block",
+          width: "52px",
+          height: "52px",
+          flex: "0 0 52px",
+          objectFit: "contain",
+        });
+      }
       await Promise.all(Array.from(capture.querySelectorAll("img")).map(async (image) => {
         image.loading = "eager";
         if (!image.complete) await new Promise<void>((resolve) => {
@@ -149,38 +167,6 @@ export default function InvoicePage() {
       pdf.save(`${draftInvoiceNumber} - ${draft.name}`.replace(/[\\/:*?"<>|]+/g, "-").trim() + ".pdf");
     } finally {
       capture.remove();
-    }
-  };
-
-  /* Legacy print fallback retained outside the direct-download flow. */
-  const printInvoice = () => {
-    const preview = document.getElementById("invoice-preview");
-    if (!preview) return;
-    const printWindow = window.open("", "_blank", "width=900,height=700");
-    if (!printWindow) return;
-    const stylesheets = Array.from(document.styleSheets)
-      .map((stylesheet) => stylesheet.href)
-      .filter((href): href is string => Boolean(href))
-      .map((href) => `<link rel="stylesheet" href="${href}">`)
-      .join("");
-    const fileName = `${draftInvoiceNumber} - ${draft.name}`.replace(/[\\/:*?"<>|]+/g, "-").trim();
-    printWindow.document.write(`<!doctype html><html><head><title>${fileName}</title>${stylesheets}<style>
-      @page { margin: 16mm; size: A4; }
-      body { margin: 0; background: white; }
-      #invoice-preview { width: 100%; max-width: 760px; margin: 0 auto; box-shadow: none !important; }
-      .print\\:border-0 { border: 0 !important; }
-      .print\\:shadow-none { box-shadow: none !important; }
-      @media print { body { padding: 0; } }
-    </style></head><body>${preview.outerHTML}</body></html>`);
-    printWindow.document.close();
-    const print = () => {
-      printWindow.focus();
-      printWindow.print();
-    };
-    if (printWindow.document.readyState === "complete") {
-      window.setTimeout(print, 250);
-    } else {
-      printWindow.addEventListener("load", () => window.setTimeout(print, 250), { once: true });
     }
   };
 
@@ -305,7 +291,7 @@ export default function InvoicePage() {
         <div className="flex items-start justify-between border-b border-border pb-5">
           <div>
             <div className="flex items-center gap-3">
-              <Image src="/logo.png" alt="Mumtaza Turkiye" width={52} height={52} className="h-13 w-13 object-contain" />
+              <img src="/logo.png" alt="Mumtaza Turkiye" width="52" height="52" className="h-13 w-13 shrink-0 object-contain" />
               <p className="text-lg font-bold uppercase leading-tight tracking-[0.2em] text-primary-700">MUMTAZA<br />TURKIYE</p>
             </div>
             <p className="mt-2 max-w-sm text-[9px] leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander,<br />Kabupaten Bojonegoro, Jawa Timur 62171</p>
