@@ -27,7 +27,7 @@ export default async function PaymentDetailPage({ params }: { params: Promise<{ 
   if (error || !data) notFound();
 
   const status = data.payment_status === "verified" || data.payment_status === "paid" ? "verified" : data.payment_status === "partial" ? "partial" : data.payment_status === "rejected" ? "rejected" : data.payment_status === "cancelled" ? "cancelled" : data.payment_status === "proof_submitted" || data.payment_status === "waiting_verification" ? "waiting_verification" : "unpaid";
-  const payment: AdminPayment = { id: data.registration_number ?? data.id, student: data.full_name, category: data.program_level ?? "-", amount: formatAmount(data.payment_amount), dueDate: "-", status };
+  const payment: AdminPayment = { id: data.registration_number ?? data.id, registrationId: data.id, transactionDate: "", paymentNumber: "", student: data.full_name, description: "Pembayaran registrasi", category: data.program_level ?? "-", amount: formatAmount(data.payment_amount), dueDate: "-", status };
   const proofUrl = data.proof_drive_url || data.proof_storage_path;
   const proofFileName = data.proof_file_name || "Bukti pembayaran";
   const proofFileId = proofUrl?.match(/[?&]id=([^&]+)/)?.[1] || proofUrl?.match(/\/d\/([^/]+)/)?.[1] || proofUrl;
