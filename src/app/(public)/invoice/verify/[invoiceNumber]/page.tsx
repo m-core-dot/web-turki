@@ -45,11 +45,12 @@ export default async function InvoiceVerificationPage({
         {details && (
           <div className="mt-6 rounded-xl border border-border p-5">
             <h2 className="text-lg font-semibold text-foreground">Detail Invoice</h2>
-            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 text-base sm:grid-cols-2">
               <p><span className="text-muted">Nama:</span> {details.name}</p>
               <p><span className="text-muted">Program:</span> {details.program}</p>
             </div>
             <div className="mt-4 divide-y divide-border border-y border-border">
+              <div className="flex justify-between gap-4 bg-background-alt px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted"><span>Deskripsi</span><span>Harga</span></div>
               {details.items.map((item, index) => <div className="flex justify-between gap-4 py-3 text-sm" key={`${item.detail}-${index}`}><span>{item.detail}</span><span className="font-medium">{formatAmount(Number(item.price.replace(/[^0-9]/g, "")) || 0)}</span></div>)}
               <div className="flex justify-between py-3 font-bold text-primary-700"><span>Total Tagihan</span><span>{formatAmount(details.total)}</span></div>
             </div>
