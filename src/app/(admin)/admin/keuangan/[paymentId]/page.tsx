@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Check, Receipt } from "lucide-react";
+import { ArrowLeft, Receipt } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/shared/status-badge";
