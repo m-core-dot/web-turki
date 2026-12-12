@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import QRCode from "qrcode";
+import { jsPDF } from "jspdf";
+import html2canvas from "html2canvas";
 import { useEffect, useState } from "react";
 import { Download, Plus, Printer, Trash2 } from "lucide-react";
 import { AdminTablePage } from "@/components/shared/admin-table-page";
@@ -85,7 +87,31 @@ export default function InvoicePage() {
     setIsDialogOpen(false);
   };
 
-  const downloadInvoicePdf = () => {
+  const downloadInvoicePdf = async () => {
+    const preview = document.getElementById("invoice-preview");
+    if (!preview) return;
+    const canvas = await html2canvas(preview, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+    const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 10;
+    const imageWidth = pageWidth - margin * 2;
+    const imageHeight = (canvas.height * imageWidth) / canvas.width;
+    let remainingHeight = imageHeight;
+    let offset = 0;
+    pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin, imageWidth, imageHeight);
+    remainingHeight -= pageHeight - margin * 2;
+    while (remainingHeight > 0) {
+      offset += pageHeight - margin * 2;
+      pdf.addPage();
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin - offset, imageWidth, imageHeight);
+      remainingHeight -= pageHeight - margin * 2;
+    }
+    pdf.save(`${draftInvoiceNumber} - ${draft.name}`.replace(/[\\/:*?"<>|]+/g, "-").trim() + ".pdf");
+  };
+
+  /* Legacy print fallback retained outside the direct-download flow. */
+  const printInvoice = () => {
     const preview = document.getElementById("invoice-preview");
     if (!preview) return;
     const printWindow = window.open("", "_blank", "width=900,height=700");
