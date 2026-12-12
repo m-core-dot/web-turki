@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Download, Plus, Printer, Trash2 } from "lucide-react";
 import { AdminTablePage } from "@/components/shared/admin-table-page";
@@ -188,9 +189,14 @@ export default function InvoicePage() {
     >
       <div id="invoice-preview" className="space-y-6 rounded-xl border border-border bg-white p-6 print:border-0 print:shadow-none">
         <div className="flex items-start justify-between border-b border-border pb-5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Mumtaza Turkiye</p>
-            <h3 className="mt-2 text-2xl font-bold text-foreground">Invoice</h3>
+          <div className="flex items-start gap-3">
+            <Image src="/logo.png" alt="Mumtaza Turkiye" width={52} height={52} className="h-13 w-13 object-contain" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Mumtaza Turkiye</p>
+              <p className="mt-2 max-w-sm text-xs leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander, Kabupaten Bojonegoro, Jawa Timur 62171</p>
+              <p className="mt-1 text-xs text-muted">WhatsApp: 081133333411 · www.turki.mumtazacenter.com</p>
+              <h3 className="mt-3 text-2xl font-bold text-foreground">Invoice</h3>
+            </div>
           </div>
           <div className="text-right text-sm text-muted">
             <p className="font-mono font-semibold text-foreground">Draft Invoice</p>
@@ -209,7 +215,16 @@ export default function InvoicePage() {
             <div className="flex items-center justify-between border-t-2 border-primary-100 bg-primary-50 px-4 py-4"><span className="font-semibold text-foreground">Total Tagihan</span><span className="text-xl font-bold text-primary-700">{formatAmount(total)}</span></div>
           </div>
         </div>
-        <p className="text-xs text-muted">Invoice ini dibuat oleh Mumtaza Turkiye. Simpan atau unduh PDF setelah data diperiksa.</p>
+        <div className="space-y-4 border-t border-border pt-5 text-sm text-muted">
+          <p>Dokumen ini dibuat secara otomatis oleh sistem resmi <strong className="font-semibold text-foreground">Mumtaza Turki</strong> dan dinyatakan sah tanpa tanda tangan.</p>
+          <div className="rounded-lg bg-background-alt p-4">
+            <p className="font-semibold text-foreground">Informasi Pembayaran</p>
+            <p className="mt-2">Bank Syariah Indonesia (BSI)</p>
+            <p>Yayasan Mumtaza Bakti Mulya</p>
+            <p>No. Rek: <span className="font-semibold text-foreground">7125563397</span></p>
+          </div>
+          <p className="text-xs">Invoice ini dibuat oleh Mumtaza Turkiye. Simpan atau unduh PDF setelah data diperiksa.</p>
+        </div>
       </div>
     </Dialog>
     </>
