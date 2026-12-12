@@ -1,3 +1,5 @@
+"use client";
+
 import { AdminTablePage } from "@/components/shared/admin-table-page";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { mockPayments } from "@/lib/mock-data";
