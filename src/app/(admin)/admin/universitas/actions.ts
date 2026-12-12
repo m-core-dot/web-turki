@@ -14,29 +14,56 @@ export type University = {
 };
 
 export async function fetchUniversities() {
-  const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase
-    .from("universities")
-    .select("id, code, name, city, status")
-    .order("name", { ascending: true });
-  if (error) return { ok: false as const, message: error.message, data: [] as University[] };
-  const universities = await Promise.all((data ?? []).map(async (university) => {
-    const { count: faculties, error: facultyError } = await supabase.from("faculties").select("id", { count: "exact", head: true }).eq("university_id", university.id);
-    if (facultyError) throw new Error(facultyError.message);
-    const { data: facultyRows, error: majorFacultyError } = await supabase.from("faculties").select("id").eq("university_id", university.id);
-    if (majorFacultyError) throw new Error(majorFacultyError.message);
-    const facultyIds = (facultyRows ?? []).map((faculty) => faculty.id);
-    let majors = 0;
-    if (facultyIds.length > 0) {
-      const { count, error: majorError } = await supabase.from("majors").select("id", { count: "exact", head: true }).in("faculty_id", facultyIds);
-      if (majorError) throw new Error(majorError.message);
-      majors = count ?? 0;
+  try {
+    const supabase = getSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("universities")
+      .select("id, code, name, city, status")
+      .order("name", { ascending: true });
+
+    if (error) {
+      return { ok: false as const, message: error.message, data: [] as University[] };
     }
-    const { count: intakes, error: intakeError } = await supabase.from("intakes").select("id", { count: "exact", head: true }).eq("university_id", university.id);
-    if (intakeError) throw new Error(intakeError.message);
-    return { ...university, faculties: faculties ?? 0, majors, intakes: intakes ?? 0 } as University;
-  }));
-  return { ok: true as const, data: universities };
+
+    // Related counts are supplementary. A missing optional table/column must not
+    // hide the university directory itself.
+    const universities = await Promise.all(
+      (data ?? []).map(async (university) => {
+        let faculties = 0;
+        let majors = 0;
+        let intakes = 0;
+
+        const facultyResult = await supabase
+          .from("faculties")
+          .select("id", { count: "exact" })
+          .eq("university_id", university.id);
+        if (!facultyResult.error) {
+          faculties = facultyResult.count ?? 0;
+          const facultyIds = (facultyResult.data ?? []).map((faculty) => faculty.id);
+          if (facultyIds.length > 0) {
+            const majorResult = await supabase
+              .from("majors")
+              .select("id", { count: "exact", head: true })
+              .in("faculty_id", facultyIds);
+            majors = majorResult.error ? 0 : majorResult.count ?? 0;
+          }
+        }
+
+        const intakeResult = await supabase
+          .from("intakes")
+          .select("id", { count: "exact", head: true })
+          .eq("university_id", university.id);
+        if (!intakeResult.error) intakes = intakeResult.count ?? 0;
+
+        return { ...university, faculties, majors, intakes } as University;
+      })
+    );
+
+    return { ok: true as const, data: universities };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Koneksi database gagal.";
+    return { ok: false as const, message, data: [] as University[] };
+  }
 }
 
 export async function saveUniversity(values: { id?: string; name: string; city: string; status: "active" | "inactive" }) {

@@ -1,4 +1,5 @@
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { ShieldCheck } from "lucide-react";
 
 export function AuthLoading({ area }: { area: "admin" | "portal" }) {
   const label = area === "admin" ? "dashboard admin" : "portal peserta";
@@ -8,11 +9,11 @@ export function AuthLoading({ area }: { area: "admin" | "portal" }) {
       <div className="auth-loading__grid" />
       <section className="auth-loading__card">
         <div className="auth-loading__brand">
-          <div className="auth-loading__mark"><LockKeyhole size={20} strokeWidth={2.5} /></div>
-          <span>MTAS</span>
+          <Image src="/logo.png" alt="Mumtaza Turkiye" width={44} height={44} priority />
+          <span>Mumtaza Turkiye</span>
         </div>
         <div className="auth-loading__spinner" aria-hidden="true"><span /></div>
-        <p className="auth-loading__eyebrow">SECURE ACCESS</p>
+        <p className="auth-loading__eyebrow">MEMERIKSA AKSES</p>
         <h1>Memverifikasi pengguna<span className="auth-loading__ellipsis">...</span></h1>
         <p>Memeriksa sesi Anda sebelum membuka {label}. Mohon tunggu sebentar.</p>
         <div className="auth-loading__status"><ShieldCheck size={16} /><span>Sesi aman sedang diperiksa</span><i /></div>

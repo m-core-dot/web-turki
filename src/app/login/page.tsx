@@ -3,7 +3,8 @@
 import { FormEvent, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -55,9 +56,64 @@ function LoginForm() {
     }
   }
 
-  return <main className="flex min-h-screen items-center justify-center bg-background px-5 py-10"><div className="w-full max-w-md"><div className="mb-8 text-center"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-700 text-white"><LockKeyhole className="h-5 w-5" /></div><p className="mt-5 text-sm font-semibold text-primary-700">MTAS Admin</p><h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">Masuk ke dashboard</h1><p className="mt-2 text-sm text-muted">Gunakan akun staf yang terdaftar untuk melanjutkan.</p></div><form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8"><Input label="Email atau NIK" type="text" required value={identifier} onChange={(event) => setIdentifier(event.target.value)} placeholder="nama@mumtaza.center atau NIK" autoComplete="username" /><Input label="Password" type="password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan password" autoComplete="current-password" error={error} /><Button type="submit" className="w-full" isLoading={loading}>Masuk <ArrowRight className="h-4 w-4" /></Button></form><p className="mt-6 text-center text-sm text-muted"><Link href="/" className="font-medium text-primary-700 hover:underline">Kembali ke website</Link></p><div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted"><Mail className="h-3.5 w-3.5" />Akses dibatasi untuk pengguna terautentikasi</div></div></main>;
+  return (
+    <main className="mtas-auth">
+      <div className="mtas-auth-glow" aria-hidden="true" />
+      <div className="mtas-auth-grid" aria-hidden="true" />
+      <div className="mtas-auth-content">
+        <div className="mtas-auth-heading">
+          <div className="mtas-auth-icon">
+            <Image src="/logo.png" alt="Mumtaza Turkiye" width={48} height={48} priority />
+          </div>
+          <p className="mtas-auth-eyebrow">Area terproteksi</p>
+          <h1>Masuk ke portal</h1>
+        </div>
+        <form onSubmit={submit} className="mtas-auth-card">
+          <Input
+            label="Email atau NIK"
+            type="text"
+            required
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
+            placeholder="nama@mumtaza.center atau NIK"
+            autoComplete="username"
+          />
+          <Input
+            label="Password"
+            type="password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Masukkan password"
+            autoComplete="current-password"
+            error={error}
+          />
+          <Button type="submit" className="mtas-auth-submit" isLoading={loading}>
+            Masuk <ArrowRight className="h-4 w-4" />
+          </Button>
+        </form>
+        <p className="mtas-auth-back">
+          <Link href="/">Kembali ke website</Link>
+        </p>
+        <div className="mtas-auth-note">
+          <Mail className="h-3.5 w-3.5" />
+          Akses dibatasi untuk pengguna terautentikasi
+        </div>
+      </div>
+    </main>
+  );
 }
 
 export default function LoginPage() {
-  return <Suspense fallback={<main className="flex min-h-screen items-center justify-center bg-background"><p className="text-sm text-muted">Memuat halaman login...</p></main>}><LoginForm /></Suspense>;
+  return (
+    <Suspense
+      fallback={
+        <main className="mtas-auth">
+          <p className="text-sm text-muted">Memuat halaman login...</p>
+        </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
+  );
 }
