@@ -40,7 +40,10 @@ export default async function InvoiceVerificationPage({
         <div className="mt-6 rounded-xl bg-primary-50 p-5">
           <p className="text-sm text-muted">Status dokumen</p>
           <p className="mt-1 flex items-center gap-2 text-lg font-bold text-primary-700"><CheckCircle2 className="h-5 w-5" /> Invoice resmi dan terverifikasi sistem</p>
-          <p className="mt-3 font-mono text-sm text-foreground">{invoiceNumber}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <p className="font-mono text-foreground">{invoiceNumber}</p>
+            <p className="text-muted">Diterbitkan: {new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
+          </div>
         </div>
         {details && (
           <div className="mt-6 rounded-xl border border-border p-5">
