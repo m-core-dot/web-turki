@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import type { PaymentStatus } from "@/types";
 
@@ -63,5 +64,7 @@ export async function verifyPayment(transactionId: string) {
     .eq("id", transactionId)
     .is("payment_number", null);
   if (error) return { ok: false as const, message: error.message };
+  revalidatePath("/admin/keuangan");
+  revalidatePath(`/admin/keuangan/${transactionId}`);
   return { ok: true as const, paymentNumber: paymentNumber.data as string };
 }
