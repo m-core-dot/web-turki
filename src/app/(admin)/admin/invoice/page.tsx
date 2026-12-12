@@ -172,6 +172,12 @@ export default function InvoicePage() {
     }
   };
 
+  useEffect(() => {
+    if (!isPdfDownloadPending || !qrCodeUrl) return;
+    const timer = window.setTimeout(() => void downloadInvoicePdf(), 0);
+    return () => window.clearTimeout(timer);
+  }, [isPdfDownloadPending, qrCodeUrl]);
+
   return (
     <>
     <AdminTablePage
@@ -221,7 +227,7 @@ export default function InvoicePage() {
           key: "actions",
           label: "Aksi",
           className: "w-24 text-right",
-          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={async () => {
+          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={() => {
             setDraft({
               name: item.student,
               program: item.category,
@@ -280,7 +286,7 @@ export default function InvoicePage() {
     <Dialog
       open={isPreviewOpen || isPdfDownloadPending}
       onClose={() => setIsPreviewOpen(false)}
-      hideChrome={isPdfDownloadPending}
+      hidden={isPdfDownloadPending}
       title="Preview Invoice"
       description="Periksa invoice sebelum disimpan atau diunduh sebagai PDF."
       size="lg"

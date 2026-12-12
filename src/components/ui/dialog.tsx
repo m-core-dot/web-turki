@@ -13,7 +13,7 @@ interface DialogProps {
   children: ReactNode;
   footer?: ReactNode;
   size?: "sm" | "md" | "lg" | "xl";
-  hideChrome?: boolean;
+  hidden?: boolean;
 }
 
 const sizeStyles = {
@@ -31,7 +31,7 @@ export function Dialog({
   children,
   footer,
   size = "md",
-  hideChrome = false,
+  hidden = false,
 }: DialogProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -52,20 +52,24 @@ export function Dialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {!hideChrome && <div
+      {/* Overlay */}
+      {!hidden && <div
         ref={overlayRef}
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />}
+      {/* Panel */}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          hideChrome ? "absolute -left-[10000px] top-0 w-[760px]" : "relative flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-modal",
-          !hideChrome && sizeStyles[size]
+          hidden
+            ? "absolute -left-[10000px] top-0 w-[760px]"
+            : "relative flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-modal",
+          !hidden && sizeStyles[size]
         )}
       >
         {/* Header */}
