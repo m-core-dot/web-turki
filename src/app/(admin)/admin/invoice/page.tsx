@@ -189,13 +189,13 @@ export default function InvoicePage() {
     >
       <div id="invoice-preview" className="space-y-6 rounded-xl border border-border bg-white p-6 print:border-0 print:shadow-none">
         <div className="flex items-start justify-between border-b border-border pb-5">
-          <div className="flex items-start gap-3">
-            <Image src="/logo.png" alt="Mumtaza Turkiye" width={52} height={52} className="h-13 w-13 object-contain" />
-            <div>
+          <div>
+            <div className="flex items-start gap-3">
+              <Image src="/logo.png" alt="Mumtaza Turkiye" width={52} height={52} className="h-13 w-13 object-contain" />
               <p className="text-lg font-bold uppercase leading-tight tracking-[0.2em] text-primary-700">MUMTAZA<br />TURKIYE</p>
-              <p className="mt-2 max-w-sm text-xs leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander, Kabupaten Bojonegoro, Jawa Timur 62171</p>
-              <p className="mt-1 text-xs text-muted">WhatsApp: 081133333411 · www.turki.mumtazacenter.com</p>
             </div>
+            <p className="mt-2 max-w-sm text-xs leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander, Kabupaten Bojonegoro, Jawa Timur 62171</p>
+            <p className="mt-1 text-xs text-muted">WhatsApp: 081133333411 · www.turki.mumtazacenter.com</p>
           </div>
           <div className="text-right text-sm text-muted">
             <h3 className="text-2xl font-bold text-foreground">Invoice</h3>
