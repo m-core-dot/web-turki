@@ -104,7 +104,15 @@ export default function InvoicePage() {
   const downloadInvoicePdf = async () => {
     const preview = document.getElementById("invoice-preview");
     if (!preview) return;
-    const canvas = await html2canvas(preview, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+    await document.fonts.ready;
+    await Promise.all(Array.from(preview.querySelectorAll("img")).map(async (image) => {
+      if (!image.complete) await new Promise<void>((resolve) => {
+        image.addEventListener("load", () => resolve(), { once: true });
+        image.addEventListener("error", () => resolve(), { once: true });
+      });
+      if (image.decode) await image.decode().catch(() => undefined);
+    }));
+    const canvas = await html2canvas(preview, { scale: 3, backgroundColor: "#ffffff", useCORS: true, imageTimeout: 15000, logging: false });
     const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
@@ -113,12 +121,13 @@ export default function InvoicePage() {
     const imageHeight = (canvas.height * imageWidth) / canvas.width;
     let remainingHeight = imageHeight;
     let offset = 0;
-    pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin, imageWidth, imageHeight);
+    const imageData = canvas.toDataURL("image/png");
+    pdf.addImage(imageData, "PNG", margin, margin, imageWidth, imageHeight);
     remainingHeight -= pageHeight - margin * 2;
     while (remainingHeight > 0) {
       offset += pageHeight - margin * 2;
       pdf.addPage();
-      pdf.addImage(canvas.toDataURL("image/png"), "PNG", margin, margin - offset, imageWidth, imageHeight);
+      pdf.addImage(imageData, "PNG", margin, margin - offset, imageWidth, imageHeight);
       remainingHeight -= pageHeight - margin * 2;
     }
     pdf.save(`${draftInvoiceNumber} - ${draft.name}`.replace(/[\\/:*?"<>|]+/g, "-").trim() + ".pdf");
