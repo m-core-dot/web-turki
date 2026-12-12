@@ -223,7 +223,6 @@ export default function InvoicePage() {
             <p>Yayasan Mumtaza Bakti Mulya</p>
             <p>No. Rek: <span className="font-semibold text-foreground">7125563397</span></p>
           </div>
-          <p className="text-xs">Invoice ini dibuat oleh Mumtaza Turkiye. Simpan atau unduh PDF setelah data diperiksa.</p>
         </div>
       </div>
     </Dialog>
