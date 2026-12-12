@@ -1,7 +1,17 @@
 export const APP_NAME = "MTAS";
 export const APP_FULL_NAME = "Mumtaza Turkey Admission System";
 export const APP_DESCRIPTION =
-  "Platform manajemen pendaftaran mahasiswa Indonesia ke universitas di Turki";
+  "Platform manajemen pendaftaran mahasiswa Indonesia ke universitas di Turki oleh Mumtaza Center";
+
+export const SITE_CONFIG = {
+  whatsappNumber: "62XXXXXXXXXX",
+  whatsappUrl:
+    "https://wa.me/62XXXXXXXXXX?text=Halo%20Mumtaza%20Center%2C%20saya%20ingin%20konsultasi%20kuliah%20di%20Turki",
+  whatsappBaseUrl: "https://wa.me/62XXXXXXXXXX",
+  email: "hello@mumtazacenter.com",
+  instagramUrl: "https://instagram.com/mumtazacenter",
+  copyright: "© 2026 Mumtaza Center · Jakarta, Indonesia. Semua hak dilindungi.",
+} as const;
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: "LayoutDashboard" as const },
