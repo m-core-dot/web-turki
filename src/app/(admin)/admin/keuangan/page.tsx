@@ -45,7 +45,6 @@ export default function KeuanganPage() {
     { key: "description", label: "Keterangan", render: (item) => <span>{item.description}</span> },
     { key: "category", label: "Kategori", render: (item) => <span>{item.category}</span> },
     { key: "amount", label: "Nominal", render: (item) => <span className="font-medium tabular-nums text-foreground">{item.amount}</span> },
-    { key: "due", label: "Jatuh Tempo", render: (item) => <span className="text-muted">{item.dueDate}</span> },
     { key: "status", label: "Status", render: (item) => <StatusBadge status={item.status} /> },
     { key: "actions", label: "", className: "w-12 text-right", render: (item) => <AdminActionMenu viewHref={`/admin/keuangan/${item.id}`} approveLabel="Verifikasi Pembayaran" readOnly={Boolean(item.paymentNumber)} onConfirmAction={async (action) => { if (action !== "approve") return; const result = await verifyPayment(item.id); if (!result.ok) throw new Error(result.message); await refreshPayments(); }} /> },
   ]} />;
