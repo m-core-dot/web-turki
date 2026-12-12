@@ -1,14 +1,32 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Wallet } from "lucide-react";
 import { AdminActionMenu } from "@/components/shared/admin-action-menu";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { AdminTablePage } from "@/components/shared/admin-table-page";
-import { mockPayments } from "@/lib/mock-data";
+import { fetchPayments, type AdminPayment } from "./actions";
 
 export default function KeuanganPage() {
-  return <AdminTablePage title="Keuangan" description="Kelola tagihan dan verifikasi pembayaran peserta." action={<Button><Wallet className="h-4 w-4" />Buat Invoice</Button>} data={mockPayments} keyExtractor={(item) => item.id} filters={[{ key: "status", label: "Status", options: [{ value: "unpaid", label: "Belum Bayar" }, { value: "waiting_verification", label: "Menunggu Verifikasi" }, { value: "verified", label: "Terverifikasi" }, { value: "partial", label: "Sebagian" }] }, { key: "category", label: "Kategori", options: [{ value: "Biaya Pendampingan", label: "Biaya Pendampingan" }, { value: "Biaya Administrasi", label: "Biaya Administrasi" }] }]} searchPlaceholder="Cari peserta atau nomor pembayaran..." columns={[
+  const [items, setItems] = useState<AdminPayment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetchPayments()
+      .then((result) => {
+        if (result.ok) setItems(result.data);
+        else setError(result.message);
+      })
+      .catch(() => setError("Data pembayaran tidak dapat dimuat."))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p className="py-10 text-center text-sm text-muted">Memuat data pembayaran...</p>;
+  if (error) return <p className="rounded-lg bg-danger-50 px-4 py-3 text-sm text-danger-700">{error}</p>;
+
+  return <AdminTablePage title="Keuangan" description="Kelola tagihan dan verifikasi pembayaran peserta." action={<Button><Wallet className="h-4 w-4" />Buat Invoice</Button>} data={items} keyExtractor={(item) => item.id} filters={[{ key: "status", label: "Status", options: [{ value: "unpaid", label: "Belum Bayar" }, { value: "waiting_verification", label: "Menunggu Verifikasi" }, { value: "verified", label: "Terverifikasi" }, { value: "partial", label: "Sebagian" }] }, { key: "category", label: "Kategori", options: [{ value: "Biaya Pendampingan", label: "Biaya Pendampingan" }, { value: "Biaya Administrasi", label: "Biaya Administrasi" }] }]} searchPlaceholder="Cari peserta atau nomor pembayaran..." columns={[
     { key: "id", label: "No. Pembayaran", render: (item) => <span className="font-mono text-xs text-muted">{item.id}</span> },
     { key: "student", label: "Peserta", render: (item) => <span className="font-medium text-foreground">{item.student}</span> },
     { key: "category", label: "Kategori", render: (item) => <span>{item.category}</span> },
