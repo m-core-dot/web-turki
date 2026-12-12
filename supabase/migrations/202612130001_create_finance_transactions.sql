@@ -38,7 +38,7 @@ as $$
 begin
   if new.status = 'approved' and old.status is distinct from 'approved' then
     insert into public.finance_transactions (registration_id, participant_name, description, category, amount, status)
-    values (new.id, new.full_name, 'Pembayaran registrasi', coalesce(new.program_level, 'Registrasi'), coalesce(new.payment_amount, 0),
+        values (new.id, new.full_name, coalesce(new.program_level, 'Registrasi'), 'Registrasi', coalesce(new.payment_amount, 0),
       case when new.payment_status in ('proof_submitted', 'waiting_verification') then 'waiting_verification' else 'unpaid' end)
     on conflict (registration_id) do update set
       participant_name = excluded.participant_name,
