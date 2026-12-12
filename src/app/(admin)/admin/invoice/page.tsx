@@ -32,14 +32,15 @@ export default function InvoicePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState("");
+  const [issuedAt, setIssuedAt] = useState<string | null>(null);
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
   const [invoices, setInvoices] = useState<MockPayment[]>(mockPayments);
 
   const total = draft.items.reduce((sum, item) => sum + parseAmount(item.price), 0);
   const draftInvoiceNumber = `INV-DRAFT-${String(invoices.length + 1).padStart(3, "0")}`;
-  const verificationUrl = typeof window === "undefined"
+  const verificationUrl = typeof window === "undefined" || !issuedAt
     ? ""
-    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt: new Date().toISOString() }))}`;
+    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt }))}`;
 
   useEffect(() => {
     if (!isPreviewOpen || !verificationUrl) return;
@@ -62,7 +63,9 @@ export default function InvoicePage() {
   );
 
   const previewInvoice = () => {
-    if (isDraftValid) setIsPreviewOpen(true);
+    if (!isDraftValid) return;
+    setIssuedAt(new Date().toISOString());
+    setIsPreviewOpen(true);
   };
 
   const createInvoice = () => {
@@ -77,6 +80,7 @@ export default function InvoicePage() {
     };
     setInvoices((current) => [invoice, ...current]);
     setDraft(emptyDraft);
+    setIssuedAt(null);
     setIsPreviewOpen(false);
     setIsDialogOpen(false);
   };
