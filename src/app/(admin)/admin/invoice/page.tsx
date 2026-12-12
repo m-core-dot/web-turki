@@ -1,7 +1,9 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { AdminTablePage } from "@/components/shared/admin-table-page";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
 import { mockPayments } from "@/lib/mock-data";
 
 export default function InvoicePage() {
@@ -9,6 +11,12 @@ export default function InvoicePage() {
     <AdminTablePage
       title="Invoice"
       description="Kelola invoice dan tagihan peserta."
+      action={
+        <Button type="button">
+          <Plus className="h-4 w-4" />
+          Buat Invoice
+        </Button>
+      }
       data={mockPayments}
       keyExtractor={(item) => item.id}
       searchPlaceholder="Cari peserta atau nomor invoice..."
