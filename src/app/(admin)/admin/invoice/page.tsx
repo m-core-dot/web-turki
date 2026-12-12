@@ -32,6 +32,7 @@ const formatAmount = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
 export default function InvoicePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isPdfDownloadPending, setIsPdfDownloadPending] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState("");
   const [issuedAt, setIssuedAt] = useState<string | null>(null);
   const [previewInvoiceNumber, setPreviewInvoiceNumber] = useState<string | null>(null);
@@ -45,11 +46,11 @@ export default function InvoicePage() {
     : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt }))}`;
 
   useEffect(() => {
-    if (!isPreviewOpen || !verificationUrl) return;
+    if ((!isPreviewOpen && !isPdfDownloadPending) || !verificationUrl) return;
     QRCode.toDataURL(verificationUrl, { width: 180, margin: 1, color: { dark: "#037A74", light: "#FFFFFF" } })
       .then(setQrCodeUrl)
       .catch(() => setQrCodeUrl(""));
-  }, [isPreviewOpen, verificationUrl]);
+  }, [isPreviewOpen, isPdfDownloadPending, verificationUrl]);
 
   const updateItem = (index: number, field: keyof InvoiceItem, value: string) => {
     setDraft((current) => ({
@@ -167,6 +168,7 @@ export default function InvoicePage() {
       pdf.save(`${draftInvoiceNumber} - ${draft.name}`.replace(/[\\/:*?"<>|]+/g, "-").trim() + ".pdf");
     } finally {
       capture.remove();
+      setIsPdfDownloadPending(false);
     }
   };
 
@@ -220,9 +222,14 @@ export default function InvoicePage() {
           label: "Aksi",
           className: "w-24 text-right",
           render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={async () => {
-            viewInvoice(item);
-            await new Promise<void>((resolve) => window.setTimeout(resolve, 150));
-            await downloadInvoicePdf();
+            setDraft({
+              name: item.student,
+              program: item.category,
+              items: [{ detail: item.category, price: item.amount.replace(/[^0-9]/g, "") }],
+            });
+            setPreviewInvoiceNumber(item.id.replace(/^PAY-/, "INV-"));
+            setIssuedAt(new Date().toISOString());
+            setIsPdfDownloadPending(true);
           }} />,
         },
       ]}
@@ -271,8 +278,9 @@ export default function InvoicePage() {
       </div>
     </Dialog>
     <Dialog
-      open={isPreviewOpen}
+      open={isPreviewOpen || isPdfDownloadPending}
       onClose={() => setIsPreviewOpen(false)}
+      hideChrome={isPdfDownloadPending}
       title="Preview Invoice"
       description="Periksa invoice sebelum disimpan atau diunduh sebagai PDF."
       size="lg"
