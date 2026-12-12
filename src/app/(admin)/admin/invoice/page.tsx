@@ -95,7 +95,8 @@ export default function InvoicePage() {
       .filter((href): href is string => Boolean(href))
       .map((href) => `<link rel="stylesheet" href="${href}">`)
       .join("");
-    printWindow.document.write(`<!doctype html><html><head><title>Invoice ${draft.name}</title>${stylesheets}<style>
+    const fileName = `${draftInvoiceNumber} - ${draft.name}`.replace(/[\\/:*?"<>|]+/g, "-").trim();
+    printWindow.document.write(`<!doctype html><html><head><title>${fileName}</title>${stylesheets}<style>
       @page { margin: 16mm; size: A4; }
       body { margin: 0; background: white; }
       #invoice-preview { width: 100%; max-width: 760px; margin: 0 auto; box-shadow: none !important; }
