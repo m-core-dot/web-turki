@@ -194,7 +194,7 @@ export default function InvoicePage() {
               <Image src="/logo.png" alt="Mumtaza Turkiye" width={52} height={52} className="h-13 w-13 object-contain" />
               <p className="text-lg font-bold uppercase leading-tight tracking-[0.2em] text-primary-700">MUMTAZA<br />TURKIYE</p>
             </div>
-            <p className="mt-2 max-w-sm text-[9px] leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander, Kabupaten Bojonegoro, Jawa Timur 62171</p>
+            <p className="mt-2 max-w-sm text-[9px] leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander,<br />Kabupaten Bojonegoro, Jawa Timur 62171</p>
             <p className="mt-1 text-[9px] text-muted">WhatsApp: 081133333411 · www.turki.mumtazacenter.com</p>
           </div>
           <div className="text-right text-sm text-muted">
