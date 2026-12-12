@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import QRCode from "qrcode";
+import { useEffect, useState } from "react";
 import { Download, Plus, Printer, Trash2 } from "lucide-react";
 import { AdminTablePage } from "@/components/shared/admin-table-page";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -29,10 +30,22 @@ const formatAmount = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
 export default function InvoicePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [qrCodeUrl, setQrCodeUrl] = useState("");
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
   const [invoices, setInvoices] = useState<MockPayment[]>(mockPayments);
 
   const total = draft.items.reduce((sum, item) => sum + parseAmount(item.price), 0);
+  const draftInvoiceNumber = `INV-DRAFT-${String(invoices.length + 1).padStart(3, "0")}`;
+  const verificationUrl = typeof window === "undefined"
+    ? ""
+    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}`;
+
+  useEffect(() => {
+    if (!isPreviewOpen || !verificationUrl) return;
+    QRCode.toDataURL(verificationUrl, { width: 180, margin: 1, color: { dark: "#037A74", light: "#FFFFFF" } })
+      .then(setQrCodeUrl)
+      .catch(() => setQrCodeUrl(""));
+  }, [isPreviewOpen, verificationUrl]);
 
   const updateItem = (index: number, field: keyof InvoiceItem, value: string) => {
     setDraft((current) => ({
@@ -199,7 +212,7 @@ export default function InvoicePage() {
           </div>
           <div className="text-right text-sm text-muted">
             <h3 className="text-2xl font-bold text-foreground">Invoice</h3>
-            <p className="mt-1 font-mono text-foreground">INV-DRAFT-{String(invoices.length + 1).padStart(3, "0")}</p>
+            <p className="mt-1 font-mono text-foreground">{draftInvoiceNumber}</p>
             <p className="mt-1">{new Date().toLocaleDateString("id-ID")}</p>
           </div>
         </div>
@@ -216,11 +229,17 @@ export default function InvoicePage() {
           </div>
         </div>
         <div className="space-y-4 border-t border-border pt-5 text-sm text-muted">
-          <div className="rounded-lg bg-background-alt p-4">
-            <p className="font-semibold text-foreground">Informasi Pembayaran</p>
-            <p className="mt-2">Bank Syariah Indonesia (BSI)</p>
-            <p>Yayasan Mumtaza Bakti Mulya</p>
-            <p>No. Rek: <span className="font-semibold text-foreground">7125563397</span></p>
+          <div className="flex items-center justify-between gap-4 rounded-lg bg-background-alt p-4">
+            <div>
+              <p className="font-semibold text-foreground">Informasi Pembayaran</p>
+              <p className="mt-2">Bank Syariah Indonesia (BSI)</p>
+              <p>Yayasan Mumtaza Bakti Mulya</p>
+              <p>No. Rek: <span className="font-semibold text-foreground">7125563397</span></p>
+            </div>
+            <div className="shrink-0 text-center">
+              {qrCodeUrl ? <img src={qrCodeUrl} alt="QR verifikasi invoice" className="h-24 w-24 rounded bg-white p-1" /> : <div className="h-24 w-24 rounded bg-white" />}
+              <p className="mt-1 text-[10px] leading-4 text-muted">Scan untuk verifikasi</p>
+            </div>
           </div>
           <p>Dokumen ini dibuat secara otomatis oleh sistem resmi <strong className="font-semibold text-foreground">Mumtaza Turki</strong> dan dinyatakan sah tanpa tanda tangan.</p>
         </div>
