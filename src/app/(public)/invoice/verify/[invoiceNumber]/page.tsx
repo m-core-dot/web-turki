@@ -1,12 +1,31 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 
+type InvoiceDetails = {
+  name: string;
+  program: string;
+  items: Array<{ detail: string; price: string }>;
+  total: number;
+};
+
 export default async function InvoiceVerificationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ invoiceNumber: string }>;
+  searchParams: Promise<{ data?: string }>;
 }) {
   const { invoiceNumber } = await params;
+  const { data } = await searchParams;
+  let details: InvoiceDetails | null = null;
+  if (data) {
+    try {
+      details = JSON.parse(data) as InvoiceDetails;
+    } catch {
+      details = null;
+    }
+  }
+  const formatAmount = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
 
   return (
     <main className="min-h-screen bg-background px-4 py-10">
@@ -23,7 +42,20 @@ export default async function InvoiceVerificationPage({
           <p className="mt-1 flex items-center gap-2 text-lg font-bold text-primary-700"><CheckCircle2 className="h-5 w-5" /> Invoice resmi dan terverifikasi sistem</p>
           <p className="mt-3 font-mono text-sm text-foreground">{invoiceNumber}</p>
         </div>
-        <p className="mt-6 text-sm leading-6 text-muted">Invoice ini terdaftar pada sistem resmi Mumtaza Turkiye. Detail invoice dapat diperiksa melalui halaman preview pada portal admin.</p>
+        {details && (
+          <div className="mt-6 rounded-xl border border-border p-5">
+            <h2 className="text-lg font-semibold text-foreground">Detail Invoice</h2>
+            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+              <p><span className="text-muted">Nama:</span> {details.name}</p>
+              <p><span className="text-muted">Program:</span> {details.program}</p>
+            </div>
+            <div className="mt-4 divide-y divide-border border-y border-border">
+              {details.items.map((item, index) => <div className="flex justify-between gap-4 py-3 text-sm" key={`${item.detail}-${index}`}><span>{item.detail}</span><span className="font-medium">{formatAmount(Number(item.price.replace(/[^0-9]/g, "")) || 0)}</span></div>)}
+              <div className="flex justify-between py-3 font-bold text-primary-700"><span>Total Tagihan</span><span>{formatAmount(details.total)}</span></div>
+            </div>
+          </div>
+        )}
+        <p className="mt-6 text-sm leading-6 text-muted">Invoice ini terdaftar pada sistem resmi Mumtaza Turkiye dan telah diverifikasi oleh sistem.</p>
         <Link href="/admin/invoice" className="mt-6 inline-flex h-10 items-center rounded-lg bg-primary-700 px-4 text-sm font-medium text-white hover:bg-primary-800">Kembali ke Invoice</Link>
       </div>
     </main>
