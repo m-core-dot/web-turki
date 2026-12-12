@@ -6,6 +6,7 @@ type InvoiceDetails = {
   program: string;
   items: Array<{ detail: string; price: string }>;
   total: number;
+  issuedAt?: string;
 };
 
 export default async function InvoiceVerificationPage({
@@ -42,7 +43,7 @@ export default async function InvoiceVerificationPage({
           <p className="mt-1 flex items-center gap-2 text-lg font-bold text-primary-700"><CheckCircle2 className="h-5 w-5" /> Invoice resmi dan terverifikasi sistem</p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
             <p className="font-mono text-foreground">{invoiceNumber}</p>
-            <p className="text-muted">Diterbitkan: {new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</p>
+            <p className="text-muted">Diterbitkan: {details?.issuedAt ? new Date(details.issuedAt).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-"}</p>
           </div>
         </div>
         {details && (
