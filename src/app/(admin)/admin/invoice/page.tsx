@@ -264,10 +264,12 @@ export default function InvoicePage() {
             <Download className="h-4 w-4" />
             Download PDF
           </Button>
-          <Button type="button" onClick={createInvoice}>
-            <Printer className="h-4 w-4" />
-            Simpan Invoice
-          </Button>
+          {(!previewInvoiceNumber || previewInvoiceNumber.includes("DRAFT")) && (
+                <Button type="button" onClick={createInvoice}>
+                  <Printer className="h-4 w-4" />
+                  Simpan Invoice
+                </Button>
+              )}
         </>
       }
     >
