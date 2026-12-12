@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Download, Plus, Printer, Trash2 } from "lucide-react";
 import { AdminTablePage } from "@/components/shared/admin-table-page";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ const formatAmount = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
 
 export default function InvoicePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
   const [invoices, setInvoices] = useState<MockPayment[]>(mockPayments);
 
@@ -39,8 +40,18 @@ export default function InvoicePage() {
     }));
   };
 
+  const isDraftValid = Boolean(
+    draft.name.trim() &&
+    draft.program.trim() &&
+    draft.items.every((item) => item.detail.trim() && parseAmount(item.price) > 0)
+  );
+
+  const previewInvoice = () => {
+    if (isDraftValid) setIsPreviewOpen(true);
+  };
+
   const createInvoice = () => {
-    if (!draft.name.trim() || !draft.program.trim() || draft.items.some((item) => !item.detail.trim() || parseAmount(item.price) <= 0)) return;
+    if (!isDraftValid) return;
     const invoice: MockPayment = {
       id: `PAY-${String(invoices.length + 1).padStart(3, "0")}`,
       student: draft.name.trim(),
@@ -51,7 +62,19 @@ export default function InvoicePage() {
     };
     setInvoices((current) => [invoice, ...current]);
     setDraft(emptyDraft);
+    setIsPreviewOpen(false);
     setIsDialogOpen(false);
+  };
+
+  const downloadInvoicePdf = () => {
+    const preview = document.getElementById("invoice-preview");
+    if (!preview) return;
+    const printWindow = window.open("", "_blank", "width=900,height=700");
+    if (!printWindow) return;
+    printWindow.document.write(`<!doctype html><html><head><title>Invoice ${draft.name}</title><style>body{font-family:Arial,sans-serif;color:#0f172a;padding:32px}#invoice-preview{max-width:760px;margin:auto}button{display:none!important}.text-muted{color:#64748b}.text-primary-700{color:#037a74}.bg-primary-50{background:#effcf9}.bg-background-alt{background:#f8fafc}.border-border{border-color:#e2e8f0}.border{border-width:1px;border-style:solid}.border-b{border-bottom:1px solid #e2e8f0}.border-t{border-top:1px solid #e2e8f0}.border-t-2{border-top:2px solid #ccfbf1}.rounded-lg{border-radius:8px}.rounded-xl{border-radius:12px}.p-4{padding:16px}.p-6{padding:24px}.px-4{padding-left:16px;padding-right:16px}.py-3{padding-top:12px;padding-bottom:12px}.py-4{padding-top:16px;padding-bottom:16px}.pb-5{padding-bottom:20px}.mt-1{margin-top:4px}.mt-2{margin-top:8px}.mb-3{margin-bottom:12px}.space-y-6>*+*{margin-top:24px}.grid{display:grid}.grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.flex{display:flex}.text-right{text-align:right}.text-xs{font-size:12px}.text-sm{font-size:14px}.text-lg{font-size:18px}.text-xl{font-size:20px}.text-2xl{font-size:24px}.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.tracking-wide{letter-spacing:.05em}.tracking-\[0\.2em\]{letter-spacing:.2em}@media print{body{padding:0}}</style></head><body>${preview.outerHTML}</body></html>`);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
   };
 
   return (
@@ -110,7 +133,7 @@ export default function InvoicePage() {
       footer={
         <>
           <Button variant="outline" type="button" onClick={() => setIsDialogOpen(false)}>Batal</Button>
-          <Button type="button" onClick={createInvoice}>Simpan Invoice</Button>
+                    <Button type="button" onClick={previewInvoice} disabled={!isDraftValid}>Preview Invoice</Button>
         </>
       }
     >
@@ -142,6 +165,51 @@ export default function InvoicePage() {
           <span className="text-sm font-medium text-muted">Total Tagihan</span>
           <span className="text-lg font-bold text-primary-700">{formatAmount(total)}</span>
         </div>
+      </div>
+    </Dialog>
+    <Dialog
+      open={isPreviewOpen}
+      onClose={() => setIsPreviewOpen(false)}
+      title="Preview Invoice"
+      description="Periksa invoice sebelum disimpan atau diunduh sebagai PDF."
+      size="lg"
+      footer={
+        <>
+          <Button variant="outline" type="button" onClick={downloadInvoicePdf}>
+            <Download className="h-4 w-4" />
+            Download PDF
+          </Button>
+          <Button type="button" onClick={createInvoice}>
+            <Printer className="h-4 w-4" />
+            Simpan Invoice
+          </Button>
+        </>
+      }
+    >
+      <div id="invoice-preview" className="space-y-6 rounded-xl border border-border bg-white p-6 print:border-0 print:shadow-none">
+        <div className="flex items-start justify-between border-b border-border pb-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Mumtaza Turkiye</p>
+            <h3 className="mt-2 text-2xl font-bold text-foreground">Invoice</h3>
+          </div>
+          <div className="text-right text-sm text-muted">
+            <p className="font-mono font-semibold text-foreground">Draft Invoice</p>
+            <p>{new Date().toLocaleDateString("id-ID")}</p>
+          </div>
+        </div>
+        <div className="grid gap-4 rounded-lg bg-background-alt p-4 sm:grid-cols-2">
+          <div><p className="text-xs uppercase tracking-wide text-muted">Nama</p><p className="mt-1 font-semibold text-foreground">{draft.name}</p></div>
+          <div><p className="text-xs uppercase tracking-wide text-muted">Program</p><p className="mt-1 font-semibold text-foreground">{draft.program}</p></div>
+        </div>
+        <div>
+          <h4 className="mb-3 text-sm font-semibold text-foreground">Detail Tagihan</h4>
+          <div className="overflow-hidden rounded-lg border border-border">
+            <div className="grid grid-cols-[1fr_auto] bg-background-alt px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted"><span>Deskripsi</span><span>Harga</span></div>
+            {draft.items.map((item, index) => <div className="grid grid-cols-[1fr_auto] border-t border-border px-4 py-3 text-sm" key={`${item.detail}-${index}`}><span className="text-foreground">{item.detail}</span><span className="font-medium tabular-nums text-foreground">{formatAmount(parseAmount(item.price))}</span></div>)}
+            <div className="flex items-center justify-between border-t-2 border-primary-100 bg-primary-50 px-4 py-4"><span className="font-semibold text-foreground">Total Tagihan</span><span className="text-xl font-bold text-primary-700">{formatAmount(total)}</span></div>
+          </div>
+        </div>
+        <p className="text-xs text-muted">Invoice ini dibuat oleh Mumtaza Turkiye. Simpan atau unduh PDF setelah data diperiksa.</p>
       </div>
     </Dialog>
     </>
