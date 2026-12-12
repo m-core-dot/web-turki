@@ -35,11 +35,12 @@ export default function InvoicePage() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState("");
   const [issuedAt, setIssuedAt] = useState<string | null>(null);
+  const [previewInvoiceNumber, setPreviewInvoiceNumber] = useState<string | null>(null);
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
   const [invoices, setInvoices] = useState<MockPayment[]>(mockPayments);
 
   const total = draft.items.reduce((sum, item) => sum + parseAmount(item.price), 0);
-  const draftInvoiceNumber = `INV-DRAFT-${String(invoices.length + 1).padStart(3, "0")}`;
+  const draftInvoiceNumber = previewInvoiceNumber ?? `INV-DRAFT-${String(invoices.length + 1).padStart(3, "0")}`;
   const verificationUrl = typeof window === "undefined" || !issuedAt
     ? ""
     : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt }))}`;
@@ -66,6 +67,18 @@ export default function InvoicePage() {
 
   const previewInvoice = () => {
     if (!isDraftValid) return;
+    setPreviewInvoiceNumber(draftInvoiceNumber);
+    setIssuedAt(new Date().toISOString());
+    setIsPreviewOpen(true);
+  };
+
+  const viewInvoice = (item: MockPayment) => {
+    setDraft({
+      name: item.student,
+      program: item.category,
+      items: [{ detail: item.category, price: item.amount.replace(/[^0-9]/g, "") }],
+    });
+    setPreviewInvoiceNumber(item.id.replace(/^PAY-/, "INV-"));
     setIssuedAt(new Date().toISOString());
     setIsPreviewOpen(true);
   };
@@ -83,6 +96,7 @@ export default function InvoicePage() {
     setInvoices((current) => [invoice, ...current]);
     setDraft(emptyDraft);
     setIssuedAt(null);
+    setPreviewInvoiceNumber(null);
     setIsPreviewOpen(false);
     setIsDialogOpen(false);
   };
@@ -191,7 +205,7 @@ export default function InvoicePage() {
           key: "actions",
           label: "Aksi",
           className: "w-24 text-right",
-          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onDownload={() => window.print()} />,
+          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={() => window.print()} />,
         },
       ]}
     />
