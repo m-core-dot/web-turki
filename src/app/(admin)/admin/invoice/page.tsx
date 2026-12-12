@@ -8,6 +8,7 @@ import { AdminTablePage } from "@/components/shared/admin-table-page";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { AdminActionMenu } from "@/components/shared/admin-action-menu";
 import { mockPayments, type MockPayment } from "@/lib/mock-data";
 
 type InvoiceItem = { detail: string; price: string };
@@ -136,6 +137,12 @@ export default function InvoicePage() {
         },
         { key: "due", label: "Jatuh Tempo", render: (item) => <span className="text-muted">{item.dueDate}</span> },
         { key: "status", label: "Status", render: (item) => <StatusBadge status={item.status} /> },
+        {
+          key: "actions",
+          label: "Aksi",
+          className: "w-24 text-right",
+          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onDownload={() => window.print()} />,
+        },
       ]}
     />
     <Dialog
