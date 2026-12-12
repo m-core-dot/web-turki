@@ -13,11 +13,16 @@ function formatAmount(amount: number | null) {
 
 export default async function PaymentDetailPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
-  const { data, error } = await getSupabaseAdminClient()
+  const admin = getSupabaseAdminClient();
+  const select = "id, registration_number, full_name, program_level, payment_amount, payment_status, payment_submitted_at";
+  const registrationResult = await admin
     .from("registrations")
-    .select("id, registration_number, full_name, program_level, payment_amount, payment_status, payment_submitted_at")
-    .or(`registration_number.eq.${paymentId},id.eq.${paymentId}`)
+    .select(select)
+    .eq("registration_number", paymentId)
     .maybeSingle();
+  const { data, error } = registrationResult.data
+    ? registrationResult
+    : await admin.from("registrations").select(select).eq("id", paymentId).maybeSingle();
 
   if (error || !data) notFound();
 
