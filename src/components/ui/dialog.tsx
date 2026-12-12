@@ -64,7 +64,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "relative flex w-full flex-col rounded-2xl border border-border bg-surface shadow-modal",
+          "relative flex max-h-[calc(100vh-2rem)] w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-modal",
           sizeStyles[size]
         )}
       >
