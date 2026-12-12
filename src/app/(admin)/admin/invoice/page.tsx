@@ -195,11 +195,11 @@ export default function InvoicePage() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-700">Mumtaza Turkiye</p>
               <p className="mt-2 max-w-sm text-xs leading-5 text-muted">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander, Kabupaten Bojonegoro, Jawa Timur 62171</p>
               <p className="mt-1 text-xs text-muted">WhatsApp: 081133333411 · www.turki.mumtazacenter.com</p>
-              <h3 className="mt-3 text-2xl font-bold text-foreground">Invoice</h3>
             </div>
           </div>
           <div className="text-right text-sm text-muted">
-            <p className="font-mono text-foreground">INV-DRAFT-{String(invoices.length + 1).padStart(3, "0")}</p>
+            <h3 className="text-2xl font-bold text-foreground">Invoice</h3>
+            <p className="mt-1 font-mono text-foreground">INV-DRAFT-{String(invoices.length + 1).padStart(3, "0")}</p>
             <p className="mt-1">{new Date().toLocaleDateString("id-ID")}</p>
           </div>
         </div>
