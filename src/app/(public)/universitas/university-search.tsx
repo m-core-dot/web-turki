@@ -28,7 +28,7 @@ export function UniversitySearch({ universities }: { universities: University[] 
           />
         </div>
         <Link href="/jurusan" className="btn ghost directory-action">
-          Cek jurusan
+          Cek Universitas/Jurusan
         </Link>
       </div>
       {filtered.length === 0 ? (

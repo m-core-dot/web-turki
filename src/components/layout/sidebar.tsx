@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import {
   Calendar,
   Send,
   Wallet,
+  Receipt,
   Bell,
   ScrollText,
   UserCog,
@@ -35,6 +36,7 @@ const iconMap: Record<string, LucideIcon> = {
   Calendar,
   Send,
   Wallet,
+  Receipt,
   Bell,
   ScrollText,
   UserCog,
@@ -116,7 +118,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         {/* Footer */}
         <div className="border-t border-border p-4">
           <p className="text-xs text-muted-foreground">
-            Â© 2026 Mumtaza Center
+            © 2026 Mumtaza Center
           </p>
         </div>
       </aside>
