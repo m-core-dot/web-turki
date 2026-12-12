@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { PublicHeader } from "./public-header";
 import { PublicFooter } from "./public-footer";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -6,7 +6,9 @@ import { SITE_CONFIG } from "@/lib/constants";
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="mtas-public min-h-screen">
-      <PublicHeader />
+      <Suspense fallback={<header className="mtas-header" aria-hidden="true" />}>
+        <PublicHeader />
+      </Suspense>
       <main>{children}</main>
       <PublicFooter />
       <a
