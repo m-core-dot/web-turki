@@ -14,24 +14,36 @@ function formatAmount(amount: number | null) {
 export default async function PaymentDetailPage({ params }: { params: Promise<{ paymentId: string }> }) {
   const { paymentId } = await params;
   const admin = getSupabaseAdminClient();
-  const select = "id, registration_number, full_name, program_level, payment_amount, payment_status, payment_submitted_at, proof_file_name, proof_drive_url, proof_storage_path";
-  const registrationResult = await admin
-    .from("registrations")
-    .select(select)
-    .eq("registration_number", paymentId)
+  const { data: transaction, error: transactionError } = await admin
+    .from("finance_transactions")
+    .select("id, registration_id, transaction_date, payment_number, participant_name, description, category, amount, status")
+    .eq("id", paymentId)
     .maybeSingle();
-  const { data, error } = registrationResult.data
-    ? registrationResult
-    : await admin.from("registrations").select(select).eq("id", paymentId).maybeSingle();
 
-  if (error || !data) notFound();
+  if (transactionError || !transaction) notFound();
 
-  const status = data.payment_status === "verified" || data.payment_status === "paid" ? "verified" : data.payment_status === "partial" ? "partial" : data.payment_status === "rejected" ? "rejected" : data.payment_status === "cancelled" ? "cancelled" : data.payment_status === "proof_submitted" || data.payment_status === "waiting_verification" ? "waiting_verification" : "unpaid";
-  const payment: AdminPayment = { id: data.registration_number ?? data.id, registrationId: data.id, transactionDate: "", paymentNumber: "", student: data.full_name, description: "Pembayaran registrasi", category: data.program_level ?? "-", amount: formatAmount(data.payment_amount), dueDate: "-", status };
-  const proofUrl = data.proof_drive_url || data.proof_storage_path;
-  const proofFileName = data.proof_file_name || "Bukti pembayaran";
+  const { data: registration } = await admin
+    .from("registrations")
+    .select("registration_number, proof_file_name, proof_drive_url, proof_storage_path")
+    .eq("id", transaction.registration_id)
+    .maybeSingle();
+
+  const payment: AdminPayment = {
+    id: transaction.id,
+    registrationId: transaction.registration_id,
+    transactionDate: new Date(transaction.transaction_date).toLocaleDateString("id-ID"),
+    paymentNumber: transaction.payment_number ?? "",
+    student: transaction.participant_name,
+    description: transaction.description,
+    category: transaction.category,
+    amount: formatAmount(transaction.amount),
+    dueDate: "-",
+    status: transaction.status,
+  };
+  const proofUrl = registration?.proof_drive_url || registration?.proof_storage_path;
+  const proofFileName = registration?.proof_file_name || "Bukti pembayaran";
   const proofFileId = proofUrl?.match(/[?&]id=([^&]+)/)?.[1] || proofUrl?.match(/\/d\/([^/]+)/)?.[1] || proofUrl;
-  const proofPreviewUrl = proofUrl && data.proof_file_name?.toLowerCase().endsWith(".pdf")
+  const proofPreviewUrl = proofUrl && registration?.proof_file_name?.toLowerCase().endsWith(".pdf")
     ? `https://drive.google.com/file/d/${encodeURIComponent(proofFileId || "")}/preview`
     : proofFileId
       ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(proofFileId)}&sz=w1200`
