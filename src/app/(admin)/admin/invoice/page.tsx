@@ -199,8 +199,9 @@ export default function InvoicePage() {
             </div>
           </div>
           <div className="text-right text-sm text-muted">
-            <p className="font-mono font-semibold text-foreground">Draft Invoice</p>
-            <p>{new Date().toLocaleDateString("id-ID")}</p>
+            <p className="font-mono font-semibold text-foreground">Nomor Invoice</p>
+            <p className="font-mono text-foreground">INV-DRAFT-{String(invoices.length + 1).padStart(3, "0")}</p>
+            <p className="mt-1">{new Date().toLocaleDateString("id-ID")}</p>
           </div>
         </div>
         <div className="grid gap-4 rounded-lg bg-background-alt p-4 sm:grid-cols-2">
