@@ -190,7 +190,7 @@ export default function InvoicePage() {
       <div id="invoice-preview" className="space-y-6 rounded-xl border border-border bg-white p-6 print:border-0 print:shadow-none">
         <div className="flex items-start justify-between border-b border-border pb-5">
           <div>
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <Image src="/logo.png" alt="Mumtaza Turkiye" width={52} height={52} className="h-13 w-13 object-contain" />
               <p className="text-lg font-bold uppercase leading-tight tracking-[0.2em] text-primary-700">MUMTAZA<br />TURKIYE</p>
             </div>
