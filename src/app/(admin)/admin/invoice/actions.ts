@@ -27,6 +27,15 @@ export async function fetchInvoices() {
   })) };
 }
 
+export async function fetchInvoiceDetails(id: string) {
+  const admin = getSupabaseAdminClient();
+  const { data: invoice, error } = await admin.from("invoices").select("id, invoice_number, participant_name, program, total_amount").eq("id", id).maybeSingle();
+  if (error || !invoice) return { ok: false as const, message: error?.message || "Invoice tidak ditemukan." };
+  const { data: items, error: itemError } = await admin.from("invoice_items").select("detail, price").eq("invoice_id", id).order("created_at", { ascending: true });
+  if (itemError) return { ok: false as const, message: itemError.message };
+  return { ok: true as const, data: { ...invoice, items: (items ?? []).map((item) => ({ detail: item.detail, price: String(item.price) })) } };
+}
+
 export async function createInvoice(input: { name: string; program: string; items: Array<{ detail: string; price: number }> }) {
   const admin = getSupabaseAdminClient();
   const total = input.items.reduce((sum, item) => sum + item.price, 0);

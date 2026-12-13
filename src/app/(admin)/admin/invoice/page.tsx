@@ -10,7 +10,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AdminActionMenu } from "@/components/shared/admin-action-menu";
-import { fetchInvoices, createInvoice as saveInvoice, type AdminInvoice } from "./actions";
+import { fetchInvoices, fetchInvoiceDetails, createInvoice as saveInvoice, type AdminInvoice } from "./actions";
 
 type InvoiceItem = { detail: string; price: string };
 
@@ -89,13 +89,18 @@ export default function InvoicePage() {
     setIsPreviewOpen(true);
   };
 
-  const viewInvoice = (item: AdminInvoice) => {
+  const viewInvoice = async (item: AdminInvoice) => {
+    const result = await fetchInvoiceDetails(item.id);
+    if (!result.ok) {
+      setLoadError(result.message);
+      return;
+    }
     setDraft({
-      name: item.student,
-      program: item.program,
-      items: [{ detail: item.program, price: item.amount.replace(/[^0-9]/g, "") }],
+      name: result.data.participant_name,
+      program: result.data.program,
+      items: result.data.items,
     });
-    setPreviewInvoiceNumber(item.invoiceNumber);
+    setPreviewInvoiceNumber(result.data.invoice_number);
     setIssuedAt(new Date().toISOString());
     setIsPreviewOpen(true);
   };
@@ -241,13 +246,8 @@ export default function InvoicePage() {
           key: "actions",
           label: "Aksi",
           className: "w-24 text-right",
-          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={() => {
-            setDraft({
-              name: item.student,
-              program: item.program,
-              items: [{ detail: item.program, price: item.amount.replace(/[^0-9]/g, "") }],
-            });
-            setPreviewInvoiceNumber(item.invoiceNumber);
+          render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => void viewInvoice(item)} onDownload={async () => {
+            await viewInvoice(item);
             setIssuedAt(new Date().toISOString());
             setIsPdfDownloadPending(true);
           }} />,
