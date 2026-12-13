@@ -1,6 +1,9 @@
 ﻿import { CheckCircle2, XCircle } from "lucide-react";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 
+// Invoice data must be read at request time so verification always reflects the database.
+export const instant = false;
+
 export default async function InvoiceVerificationPage({ params }: { params: Promise<{ invoiceNumber: string }> }) {
   const { invoiceNumber } = await params;
   const admin = getSupabaseAdminClient();
