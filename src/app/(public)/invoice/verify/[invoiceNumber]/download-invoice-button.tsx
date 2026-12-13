@@ -26,8 +26,25 @@ function inlineComputedStyles(root: HTMLElement) {
   for (const element of elements) {
     const computed = window.getComputedStyle(element);
     for (const property of Array.from(computed)) {
-      element.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
+      const value = computed.getPropertyValue(property);
+      if (/\b(?:lab|oklch|color-mix)\(/i.test(value)) continue;
+      element.style.setProperty(property, value, computed.getPropertyPriority(property));
     }
+    element.removeAttribute("class");
+  }
+  const badge = root.querySelector<HTMLElement>("[data-invoice-status-badge]");
+  if (badge) {
+    const label = badge.textContent?.trim();
+    const colors = label === "Terverifikasi"
+      ? ["#d1fae5", "#065f46", "#a7f3d0"]
+      : label === "Menunggu Verifikasi" || label === "Sebagian"
+        ? ["#fef3c7", "#92400e", "#fcd34d"]
+        : label === "Dibatalkan"
+          ? ["#f1f5f9", "#475569", "#cbd5e1"]
+          : ["#ffe4e6", "#9f1239", "#fecdd3"];
+    badge.style.backgroundColor = colors[0];
+    badge.style.color = colors[1];
+    badge.style.borderColor = colors[2];
   }
 }
 
