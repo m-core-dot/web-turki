@@ -58,9 +58,9 @@ export default function InvoicePage() {
     };
     void load();
   }, []);
-  const verificationUrl = typeof window === "undefined" || !issuedAt
+  const verificationUrl = typeof window === "undefined" || !issuedAt || draftInvoiceNumber.includes("DRAFT")
     ? ""
-    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt }))}`;
+    : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}`;
 
   useEffect(() => {
     if ((!isPreviewOpen && !isPdfDownloadPending) || !verificationUrl) return;
