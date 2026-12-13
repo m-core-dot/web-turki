@@ -2,7 +2,7 @@ create sequence if not exists public.invoice_number_seq;
 
 create table if not exists public.invoices (
   id uuid primary key default gen_random_uuid(),
-  invoice_number text unique not null default ('INV-' || to_char(current_date, 'YYYY') || '-' || lpad(nextval('public.invoice_number_seq')::text, 5, '0')),
+  invoice_number text unique not null default ('INV-' || to_char(current_date, 'YYYYMM') || '-' || lpad(nextval('public.invoice_number_seq')::text, 5, '0')),
   participant_name text not null,
   program text not null,
   total_amount numeric(14,2) not null default 0 check (total_amount >= 0),
