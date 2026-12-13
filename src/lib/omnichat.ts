@@ -41,6 +41,11 @@ export async function sendRegistrationApprovedWhatsApp(input: { phone: string; p
   return sendText({ phone: input.phone, text: buildApprovedMessage(input), recipient: input.participantName, template: "Formulir disetujui" });
 }
 
+export async function sendInvoiceWhatsApp(input: { phone: string; participantName: string; invoiceNumber: string; invoiceUrl: string; registrationNumber?: string }) {
+  const text = `Assalamu'alaikum ${input.participantName}! 😊\n\nPembayaran Anda telah berhasil diverifikasi oleh Mumtaza Turkiye. Invoice pembayaran sudah tersedia.\n\nNomor Invoice: ${input.invoiceNumber}\n\nLihat dan download invoice:\n${input.invoiceUrl}\n\nTerima kasih telah mempercayakan proses kuliah di Turki bersama Mumtaza Turkiye. 🇹🇷`;
+  return sendText({ phone: input.phone, text, recipient: input.participantName, template: "Invoice pembayaran terverifikasi", registrationNumber: input.registrationNumber });
+}
+
 export async function sendTestWhatsApp(phone: string) {
   return sendText({ phone, recipient: "Test WhatsApp", template: "Test pesan WhatsApp", text: "Ini adalah pesan test notifikasi WhatsApp dari MTAS. Jika pesan ini diterima, integrasi Omnichat berhasil terhubung." });
 }
