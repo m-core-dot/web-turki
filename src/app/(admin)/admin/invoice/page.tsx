@@ -10,7 +10,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AdminActionMenu } from "@/components/shared/admin-action-menu";
-import { mockPayments, type MockPayment } from "@/lib/mock-data";
+import { fetchInvoices, createInvoice as saveInvoice, type AdminInvoice } from "./actions";
 
 type InvoiceItem = { detail: string; price: string };
 
@@ -37,10 +37,27 @@ export default function InvoicePage() {
   const [issuedAt, setIssuedAt] = useState<string | null>(null);
   const [previewInvoiceNumber, setPreviewInvoiceNumber] = useState<string | null>(null);
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
-  const [invoices, setInvoices] = useState<MockPayment[]>(mockPayments);
+  const [invoices, setInvoices] = useState<AdminInvoice[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const total = draft.items.reduce((sum, item) => sum + parseAmount(item.price), 0);
   const draftInvoiceNumber = previewInvoiceNumber ?? `INV-DRAFT-${String(invoices.length + 1).padStart(3, "0")}`;
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const result = await fetchInvoices();
+        if (result.ok) setInvoices(result.data);
+        else setLoadError(result.message);
+      } catch {
+        setLoadError("Data invoice tidak dapat dimuat.");
+      } finally {
+        setLoading(false);
+      }
+    };
+    void load();
+  }, []);
   const verificationUrl = typeof window === "undefined" || !issuedAt
     ? ""
     : `${window.location.origin}/invoice/verify/${encodeURIComponent(draftInvoiceNumber)}?data=${encodeURIComponent(JSON.stringify({ name: draft.name, program: draft.program, items: draft.items, total, status: "unpaid", issuedAt }))}`;
@@ -72,28 +89,26 @@ export default function InvoicePage() {
     setIsPreviewOpen(true);
   };
 
-  const viewInvoice = (item: MockPayment) => {
+  const viewInvoice = (item: AdminInvoice) => {
     setDraft({
       name: item.student,
-      program: item.category,
-      items: [{ detail: item.category, price: item.amount.replace(/[^0-9]/g, "") }],
+      program: item.program,
+      items: [{ detail: item.program, price: item.amount.replace(/[^0-9]/g, "") }],
     });
-    setPreviewInvoiceNumber(item.id.replace(/^PAY-/, "INV-"));
+    setPreviewInvoiceNumber(item.invoiceNumber);
     setIssuedAt(new Date().toISOString());
     setIsPreviewOpen(true);
   };
 
-  const createInvoice = () => {
+  const createInvoice = async () => {
     if (!isDraftValid) return;
-    const invoice: MockPayment = {
-      id: `PAY-${String(invoices.length + 1).padStart(3, "0")}`,
-      student: draft.name.trim(),
-      category: draft.program.trim(),
-      amount: formatAmount(total),
-      dueDate: "Belum ditentukan",
-      status: "unpaid",
-    };
-    setInvoices((current) => [invoice, ...current]);
+    const result = await saveInvoice({ name: draft.name, program: draft.program, items: draft.items.map((item) => ({ detail: item.detail, price: parseAmount(item.price) })) });
+    if (!result.ok) {
+      setLoadError(result.message);
+      return;
+    }
+    const refreshed = await fetchInvoices();
+    if (refreshed.ok) setInvoices(refreshed.data);
     setDraft(emptyDraft);
     setIssuedAt(null);
     setPreviewInvoiceNumber(null);
@@ -182,14 +197,14 @@ export default function InvoicePage() {
     <>
     <AdminTablePage
       title="Invoice"
-      description="Kelola invoice dan tagihan peserta."
+      description={loadError || "Kelola invoice dan tagihan peserta."}
       action={
         <Button type="button" onClick={() => setIsDialogOpen(true)}>
           <Plus className="h-4 w-4" />
           Buat Invoice
         </Button>
       }
-      data={invoices}
+      data={loading ? [] : invoices}
       keyExtractor={(item) => item.id}
       searchPlaceholder="Cari peserta atau nomor invoice..."
       filters={[
@@ -208,20 +223,19 @@ export default function InvoicePage() {
         {
           key: "id",
           label: "No. Invoice",
-          render: (item) => <span className="font-mono text-xs text-muted">INV-{item.id}</span>,
+          render: (item) => <span className="font-mono text-xs text-muted">{item.invoiceNumber}</span>,
         },
         {
           key: "student",
           label: "Peserta",
           render: (item) => <span className="font-medium text-foreground">{item.student}</span>,
         },
-        { key: "category", label: "Kategori", render: (item) => <span>{item.category}</span> },
+        { key: "category", label: "Kategori", render: (item) => <span>{item.program}</span> },
         {
           key: "amount",
           label: "Total",
           render: (item) => <span className="font-medium tabular-nums text-foreground">{item.amount}</span>,
         },
-        { key: "due", label: "Jatuh Tempo", render: (item) => <span className="text-muted">{item.dueDate}</span> },
         { key: "status", label: "Status", render: (item) => <StatusBadge status={item.status} /> },
         {
           key: "actions",
@@ -230,10 +244,10 @@ export default function InvoicePage() {
           render: (item) => <AdminActionMenu readOnly detailLabel="Lihat" onView={() => viewInvoice(item)} onDownload={() => {
             setDraft({
               name: item.student,
-              program: item.category,
-              items: [{ detail: item.category, price: item.amount.replace(/[^0-9]/g, "") }],
+              program: item.program,
+              items: [{ detail: item.program, price: item.amount.replace(/[^0-9]/g, "") }],
             });
-            setPreviewInvoiceNumber(item.id.replace(/^PAY-/, "INV-"));
+            setPreviewInvoiceNumber(item.invoiceNumber);
             setIssuedAt(new Date().toISOString());
             setIsPdfDownloadPending(true);
           }} />,
