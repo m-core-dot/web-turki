@@ -286,7 +286,7 @@ export default function InvoicePage() {
           {draft.items.map((item, index) => (
             <div className="flex gap-2" key={index}>
               <input className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" value={item.detail} onChange={(event) => updateItem(index, "detail", event.target.value)} placeholder="Detail tagihan" />
-              <input className="h-10 w-36 rounded-lg border border-border bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" value={item.price} onChange={(event) => updateItem(index, "price", event.target.value)} placeholder="Harga" inputMode="numeric" />
+              <input className="h-10 w-36 rounded-lg border border-border bg-white px-3 text-sm outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20" value={item.price ? formatAmount(parseAmount(item.price)) : ""} onChange={(event) => updateItem(index, "price", event.target.value.replace(/\D/g, ""))} placeholder="Rp 1.000" inputMode="numeric" pattern="[0-9]*" />
               {draft.items.length > 1 && <Button variant="ghost" size="icon" type="button" aria-label="Hapus detail" onClick={() => setDraft({ ...draft, items: draft.items.filter((_, itemIndex) => itemIndex !== index) })}><Trash2 className="h-4 w-4 text-danger-600" /></Button>}
             </div>
           ))}
