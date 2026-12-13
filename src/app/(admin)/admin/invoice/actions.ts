@@ -29,7 +29,7 @@ export async function fetchInvoices() {
 
 export async function fetchInvoiceDetails(id: string) {
   const admin = getSupabaseAdminClient();
-  const { data: invoice, error } = await admin.from("invoices").select("id, invoice_number, participant_name, program, total_amount").eq("id", id).maybeSingle();
+  const { data: invoice, error } = await admin.from("invoices").select("id, invoice_number, participant_name, program, total_amount, status").eq("id", id).maybeSingle();
   if (error || !invoice) return { ok: false as const, message: error?.message || "Invoice tidak ditemukan." };
   const { data: items, error: itemError } = await admin.from("invoice_items").select("detail, price").eq("invoice_id", id).order("created_at", { ascending: true });
   if (itemError) return { ok: false as const, message: itemError.message };

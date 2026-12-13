@@ -14,10 +14,22 @@ type DownloadInvoiceButtonProps = {
   program: string;
   issuedAt: string;
   totalAmount: number;
+  statusLabel: string;
+  statusClass: string;
   items: InvoiceItem[];
 };
 
 const formatAmount = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
+
+function inlineComputedStyles(root: HTMLElement) {
+  const elements = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
+  for (const element of elements) {
+    const computed = window.getComputedStyle(element);
+    for (const property of Array.from(computed)) {
+      element.style.setProperty(property, computed.getPropertyValue(property), computed.getPropertyPriority(property));
+    }
+  }
+}
 
 export function DownloadInvoiceButton({
   invoiceNumber,
@@ -25,6 +37,8 @@ export function DownloadInvoiceButton({
   program,
   issuedAt,
   totalAmount,
+  statusLabel,
+  statusClass,
   items,
 }: DownloadInvoiceButtonProps) {
   const [loading, setLoading] = useState(false);
@@ -53,6 +67,7 @@ export function DownloadInvoiceButton({
     document.body.appendChild(capture);
 
     try {
+      inlineComputedStyles(capture);
       await document.fonts.ready;
       const verificationUrl = `${window.location.origin}/invoice/verify/${encodeURIComponent(invoiceNumber)}`;
       const qrCodeDataUrl = await QRCode.toDataURL(verificationUrl, { width: 180, margin: 1, color: { dark: "#037A74", light: "#FFFFFF" } });
@@ -77,7 +92,7 @@ export function DownloadInvoiceButton({
         image.loading = "eager";
         if (!image.complete) await new Promise<void>((resolve) => image.addEventListener("load", () => resolve(), { once: true }));
       }));
-      const canvas = await html2canvas(capture, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
+      const canvas = await html2canvas(capture, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false, foreignObjectRendering: false });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
@@ -113,7 +128,7 @@ export function DownloadInvoiceButton({
       <div id="public-invoice-document" aria-hidden="true" className="pointer-events-none fixed left-[-10000px] top-0 w-[720px] bg-white p-6 text-[#12292a]">
         <div className="flex items-start justify-between border-b border-[#d9e4e3] pb-5">
           <div><div className="flex h-[52px] items-center gap-3"><img src="/logo.png" alt="Mumtaza Turkiye" className="h-[52px] w-[52px] shrink-0 object-contain" /><p className="m-0 flex h-full translate-y-[-3px] items-center text-lg font-bold uppercase leading-tight tracking-[0.2em] text-[#037a74]">MUMTAZA<br />TURKIYE</p></div><p className="mt-2 text-[9px] leading-5 text-[#5f7778]">Dsn. Bogo RT 26 RW 06, Ds. Ngumpakdalem, Kec. Dander,<br />Kabupaten Bojonegoro, Jawa Timur 62171</p><p className="mt-1 text-[9px] text-[#5f7778]">WhatsApp: 081133333411 · www.turki.mumtazacenter.com</p></div>
-          <div className="text-right text-sm text-[#5f7778]"><h3 className="text-2xl font-bold text-[#12292a]">Invoice</h3><p className="mt-1 font-mono text-[#12292a]">{invoiceNumber}</p><p className="mt-1">{new Date(issuedAt).toLocaleDateString("id-ID")}</p></div>
+          <div className="text-right text-sm text-[#5f7778]"><h3 className="text-2xl font-bold text-[#12292a]">Invoice</h3><span data-invoice-status-badge className={`mt-2 inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${statusClass}`}>{statusLabel}</span><p className="mt-1 font-mono text-[#12292a]">{invoiceNumber}</p><p className="mt-1">{new Date(issuedAt).toLocaleDateString("id-ID")}</p></div>
         </div>
         <div className="mt-7 grid grid-cols-2 gap-4 rounded-lg bg-[#f5f8f8] p-4"><div><p className="text-xs uppercase tracking-wide text-[#5f7778]">Nama</p><p className="mt-1 font-semibold">{participantName}</p></div><div><p className="text-xs uppercase tracking-wide text-[#5f7778]">Program</p><p className="mt-1 font-semibold">{program}</p></div></div>
         <div className="mt-7"><h4 className="mb-3 text-sm font-semibold">Detail Tagihan</h4><div className="overflow-hidden rounded-lg border border-[#d9e4e3]"><div className="grid grid-cols-[minmax(0,1fr)_144px] gap-6 bg-[#f5f8f8] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-[#5f7778]"><span>Deskripsi</span><span className="text-right">Harga</span></div>{items.map((item, index) => <div className="grid grid-cols-[minmax(0,1fr)_144px] gap-6 border-t border-[#d9e4e3] px-4 py-3 text-sm" key={`${item.detail}-${index}`}><span>{item.detail}</span><span className="text-right font-medium">{formatAmount(item.price)}</span></div>)}<div className="flex items-center justify-between border-t-2 border-[#b9e9e3] bg-[#eefaf8] px-4 py-4"><span className="font-semibold">Total Tagihan</span><span className="text-xl font-bold text-[#037a74]">{formatAmount(totalAmount)}</span></div></div></div>

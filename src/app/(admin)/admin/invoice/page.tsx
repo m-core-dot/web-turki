@@ -13,6 +13,23 @@ import { AdminActionMenu } from "@/components/shared/admin-action-menu";
 import { fetchInvoices, fetchInvoiceDetails, createInvoice as saveInvoice, type AdminInvoice } from "./actions";
 
 type InvoiceItem = { detail: string; price: string };
+type InvoiceStatus = "unpaid" | "waiting_verification" | "verified" | "partial" | "cancelled";
+
+const invoiceStatusLabels: Record<InvoiceStatus, string> = {
+  unpaid: "Belum Bayar",
+  waiting_verification: "Menunggu Verifikasi",
+  verified: "Terverifikasi",
+  partial: "Sebagian",
+  cancelled: "Dibatalkan",
+};
+
+const invoiceStatusClasses: Record<InvoiceStatus, string> = {
+  unpaid: "border-rose-200 bg-rose-50 text-rose-800",
+  waiting_verification: "border-amber-200 bg-amber-50 text-amber-800",
+  verified: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  partial: "border-amber-200 bg-amber-50 text-amber-800",
+  cancelled: "border-slate-200 bg-slate-100 text-slate-700",
+};
 
 type InvoiceDraft = {
   name: string;
@@ -29,6 +46,33 @@ const emptyDraft: InvoiceDraft = {
 const parseAmount = (value: string) => Number(value.replace(/[^0-9]/g, "")) || 0;
 const formatAmount = (value: number) => `Rp ${value.toLocaleString("id-ID")}`;
 
+function inlineComputedStyles(root: HTMLElement) {
+  const elements = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
+  for (const element of elements) {
+    const computed = window.getComputedStyle(element);
+    for (const property of Array.from(computed)) {
+      const value = computed.getPropertyValue(property);
+      if (/\b(?:lab|oklch|color-mix)\(/i.test(value)) continue;
+      element.style.setProperty(property, value, computed.getPropertyPriority(property));
+    }
+    element.removeAttribute("class");
+  }
+  const badge = root.querySelector<HTMLElement>("[data-invoice-status-badge]");
+  if (badge) {
+    const label = badge.textContent?.trim();
+    const colors = label === "Terverifikasi"
+      ? ["#d1fae5", "#065f46", "#a7f3d0"]
+      : label === "Menunggu Verifikasi" || label === "Sebagian"
+        ? ["#fef3c7", "#92400e", "#fcd34d"]
+        : label === "Dibatalkan"
+          ? ["#f1f5f9", "#475569", "#cbd5e1"]
+          : ["#ffe4e6", "#9f1239", "#fecdd3"];
+    badge.style.backgroundColor = colors[0];
+    badge.style.color = colors[1];
+    badge.style.borderColor = colors[2];
+  }
+}
+
 export default function InvoicePage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -37,6 +81,7 @@ export default function InvoicePage() {
   const [issuedAt, setIssuedAt] = useState<string | null>(null);
   const [previewInvoiceNumber, setPreviewInvoiceNumber] = useState<string | null>(null);
   const [draft, setDraft] = useState<InvoiceDraft>(emptyDraft);
+  const [previewStatus, setPreviewStatus] = useState<InvoiceStatus>("unpaid");
   const [invoices, setInvoices] = useState<AdminInvoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -85,6 +130,7 @@ export default function InvoicePage() {
   const previewInvoice = () => {
     if (!isDraftValid) return;
     setPreviewInvoiceNumber(draftInvoiceNumber);
+    setPreviewStatus("unpaid");
     setIssuedAt(new Date().toISOString());
     setIsPreviewOpen(true);
   };
@@ -101,6 +147,7 @@ export default function InvoicePage() {
       items: result.data.items,
     });
     setPreviewInvoiceNumber(result.data.invoice_number);
+    setPreviewStatus(result.data.status as InvoiceStatus);
     setIssuedAt(new Date().toISOString());
     setIsPreviewOpen(true);
   };
@@ -140,6 +187,7 @@ export default function InvoicePage() {
     });
     document.body.appendChild(capture);
     try {
+      inlineComputedStyles(capture);
       const logo = capture.querySelector<HTMLImageElement>('img[alt="Mumtaza Turkiye"]');
       if (logo) {
         const response = await fetch("/logo.png");
@@ -167,7 +215,7 @@ export default function InvoicePage() {
         });
         if (image.decode) await image.decode().catch(() => undefined);
       }));
-      const canvas = await html2canvas(capture, { scale: 3, backgroundColor: "#ffffff", useCORS: true, imageTimeout: 15000, logging: false });
+      const canvas = await html2canvas(capture, { scale: 3, backgroundColor: "#ffffff", useCORS: true, imageTimeout: 15000, logging: false, foreignObjectRendering: false });
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
@@ -331,6 +379,7 @@ export default function InvoicePage() {
           </div>
           <div className="text-right text-sm text-muted">
             <h3 className="text-2xl font-bold text-foreground">Invoice</h3>
+                      <span data-invoice-status-badge className={`mt-2 inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-semibold uppercase tracking-wide ${invoiceStatusClasses[previewStatus]}`}>{invoiceStatusLabels[previewStatus]}</span>
             <p className="mt-1 font-mono text-foreground">{draftInvoiceNumber}</p>
             <p className="mt-1">{new Date().toLocaleDateString("id-ID")}</p>
           </div>
