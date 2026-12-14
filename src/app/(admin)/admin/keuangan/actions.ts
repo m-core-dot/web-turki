@@ -116,7 +116,7 @@ export async function verifyPayment(transactionId: string) {
   }
 
   const { sendInvoiceWhatsApp } = await import("@/lib/omnichat");
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://portal-turki.vercel.app";
   const notification = await sendInvoiceWhatsApp({
     phone: registration.whatsapp_phone,
     participantName: registration.full_name || transaction.participant_name,
