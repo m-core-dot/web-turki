@@ -4,12 +4,12 @@ export const APP_DESCRIPTION =
   "Platform manajemen pendaftaran mahasiswa Indonesia ke universitas di Turki oleh Mumtaza Center";
 
 export const SITE_CONFIG = {
-  whatsappNumber: "62XXXXXXXXXX",
+  whatsappNumber: "6281133333411",
   whatsappUrl:
-    "https://wa.me/62XXXXXXXXXX?text=Halo%20Mumtaza%20Center%2C%20saya%20ingin%20konsultasi%20kuliah%20di%20Turki",
-  whatsappBaseUrl: "https://wa.me/62XXXXXXXXXX",
+    "https://wa.me/6281133333411?text=Halo%20Mumtaza%20Center%2C%20saya%20ingin%20konsultasi%20kuliah%20di%20Turki",
+  whatsappBaseUrl: "https://wa.me/6281133333411",
   email: "hello@mumtazacenter.com",
-  instagramUrl: "https://instagram.com/mumtazacenter",
+  instagramUrl: "https://www.instagram.com/mumtazaturkiye/",
   copyright:
     "© 2026 Mumtaza Center · Bojonegoro, Indonesia. Semua hak dilindungi.",
 } as const;
