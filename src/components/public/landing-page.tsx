@@ -6,12 +6,12 @@ import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/constants";
 
 const CITIES = [
-  { n: "Istanbul", img: "", g: ["#86D5CF", "#05A49C"] },
-  { n: "Ankara", img: "", g: ["#F8EFBD", "#E3C236"] },
-  { n: "Izmir", img: "", g: ["#3FBDB5", "#05605C"] },
-  { n: "Bursa", img: "", g: ["#F4B9B9", "#A11414"] },
-  { n: "Konya", img: "", g: ["#EDD35E", "#A98B0F"] },
-  { n: "Kayseri", img: "", g: ["#BFE9E5", "#0A4846"] },
+  { n: "Istanbul", img: "/img/city-istanbul.jpg", g: ["#86D5CF", "#05A49C"] },
+  { n: "Ankara", img: "/img/city-ankara.jpg", g: ["#F8EFBD", "#E3C236"] },
+  { n: "Izmir", img: "/img/city-izmir.jpg", g: ["#3FBDB5", "#05605C"] },
+  { n: "Bursa", img: "/img/city-bursa.jpg", g: ["#F4B9B9", "#A11414"] },
+  { n: "Konya", img: "/img/city-konya.jpg", g: ["#EDD35E", "#A98B0F"] },
+  { n: "Kayseri", img: "/img/city-kayseri.jpg", g: ["#BFE9E5", "#0A4846"] },
 ];
 
 const UNIS = [
