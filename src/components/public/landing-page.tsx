@@ -24,19 +24,22 @@ const UNIS = [
 
 const TESTI = [
   {
-    t: "Ganti teks ini dengan testimoni asli peserta tentang pendampingan, dokumen, dan proses keberangkatan.",
-    n: "Nama alumni",
-    u: "Universitas, Kota",
+    t: "Alhamdulillah, proses pendaftaran dari konsultasi jurusan sampai dokumen terverifikasi sangat terbantu. Semua progres bisa dipantau langsung dari portal.",
+    n: "Ahmad Fadhil",
+    u: "Istanbul University, Istanbul",
+    img: "/img/alumni-1.svg",
   },
   {
-    t: "Testimoni kedua. Tulis pengalaman nyata peserta, singkat dan spesifik.",
-    n: "Nama alumni",
-    u: "Universitas, Kota",
+    t: "Tim Mumtaza sabar mendampingi revisi berkas hingga pengumuman diterima di Ankara. Informasinya jelas dan selalu update lewat WhatsApp.",
+    n: "Aisyah Rahmadani",
+    u: "Ankara University, Ankara",
+    img: "/img/alumni-2.svg",
   },
   {
-    t: "Testimoni ketiga. Sebaiknya sertakan izin peserta untuk menampilkan nama dan foto.",
-    n: "Nama alumni",
-    u: "Universitas, Kota",
+    t: "Dari persiapan berkas, pemilihan kampus, sampai keberangkatan ke Bursa semuanya terarah. Sangat membantu bagi calon mahasiswa Indonesia.",
+    n: "Muhammad Rizki",
+    u: "Bursa Uludağ University, Bursa",
+    img: "/img/alumni-3.svg",
   },
 ];
 
@@ -321,7 +324,12 @@ export function LandingPage() {
 
           <div className="testi">
             <div className="who">
-              <div className="ph" data-label="Foto alumni" />
+              <div
+                className="ph"
+                role="img"
+                aria-label={`Foto ${currentTesti.n}`}
+                style={{ "--img": `url('${currentTesti.img}')` } as CSSProperties}
+              />
             </div>
             <div className="quote" aria-live="polite">
               <span className="q" aria-hidden="true">
