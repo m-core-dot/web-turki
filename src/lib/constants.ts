@@ -70,9 +70,4 @@ export const STUDENT_NAV_ITEMS = [
   },
   { label: "Aplikasi", href: "/portal/aplikasi", icon: "Send" as const },
   { label: "Pembayaran", href: "/portal/pembayaran", icon: "Wallet" as const },
-  {
-    label: "Pengaturan",
-    href: "/portal/pengaturan",
-    icon: "Settings" as const,
-  },
 ] as const;

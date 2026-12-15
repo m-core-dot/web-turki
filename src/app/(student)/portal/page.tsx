@@ -101,24 +101,106 @@ async function StudentDashboardContent() {
     );
   }
 
-  const [{ count: uploadedDocsCount }, { count: applicationCount }] = await Promise.all([
+  const [{ data: documentRows }, { data: applicationRows }] = await Promise.all([
     admin
       .from("participant_documents")
-      .select("id", { count: "exact", head: true })
-      .eq("registration_number", registration.registration_number)
-      .not("file_name", "is", null),
+      .select("status, file_name")
+      .eq("registration_number", registration.registration_number),
     admin
       .from("university_applications")
-      .select("id", { count: "exact", head: true })
-      .eq("registration_number", registration.registration_number),
+      .select("status, submitted_at, reviewed_at")
+      .eq("registration_number", registration.registration_number)
+      .order("submitted_at", { ascending: false }),
   ]);
 
-  const docsDone = Math.min(uploadedDocsCount ?? 0, TOTAL_REQUIRED_DOCS);
+  const docs = documentRows ?? [];
+  const uploadedDocsCount = docs.filter((doc) => Boolean(doc.file_name)).length;
+  const approvedDocsCount = docs.filter((doc) => doc.status === "approved").length;
+  const revisionDocsCount = docs.filter((doc) => doc.status === "revision" || doc.status === "rejected").length;
+  const docsDone = Math.min(uploadedDocsCount, TOTAL_REQUIRED_DOCS);
   const docsPct = Math.round((docsDone / TOTAL_REQUIRED_DOCS) * 100);
-  const appsTotal = applicationCount ?? 0;
+
+  const applications = applicationRows ?? [];
+  const appsTotal = applications.length;
+  const hasAccepted = applications.some((app) => app.status === "accepted");
+  const hasRejectedAll = appsTotal > 0 && applications.every((app) => app.status === "rejected");
+  const hasSentToUniversity = applications.some((app) => app.status === "sent_to_university");
+  const latestAppDate = applications[0]?.submitted_at ? formatDate(applications[0].submitted_at) : undefined;
+  const latestReviewDate = applications.find((app) => app.reviewed_at)?.reviewed_at;
+
   const meta = statusMeta(registration.status);
   const firstName = registration.full_name.split(" ")[0] || registration.full_name;
   const biodataComplete = isBiodataComplete(registration);
+  const registrationApproved = registration.status === "approved";
+
+  const timelineItems: Array<{
+    label: string;
+    date?: string;
+    description?: string;
+    status: "completed" | "current" | "upcoming";
+  }> = [
+    {
+      label: `1. ${meta.label}`,
+      date: formatDate(registration.submitted_at),
+      status: registrationApproved ? "completed" : "current",
+    },
+    {
+      label: "2. Kelengkapan biodata",
+      description: !registrationApproved
+        ? "Menunggu persetujuan registrasi"
+        : biodataComplete
+          ? "Data diri, keluarga, dan alamat sudah lengkap"
+          : "Lengkapi data biodata yang masih kosong",
+      status: !registrationApproved ? "upcoming" : biodataComplete ? "completed" : "current",
+    },
+    {
+      label: "3. Dokumen persyaratan",
+      description:
+        approvedDocsCount >= TOTAL_REQUIRED_DOCS
+          ? "Semua 6 dokumen telah diverifikasi"
+          : revisionDocsCount > 0
+            ? "Ada dokumen yang perlu diperbaiki"
+            : docsDone >= TOTAL_REQUIRED_DOCS
+              ? "6/6 dokumen diunggah · Menunggu verifikasi admin"
+              : docsDone > 0
+                ? `${docsDone}/6 dokumen diunggah`
+                : "Unggah 6 dokumen persyaratan",
+      status:
+        approvedDocsCount >= TOTAL_REQUIRED_DOCS
+          ? "completed"
+          : (registrationApproved && biodataComplete) || docsDone > 0
+            ? "current"
+            : "upcoming",
+    },
+    {
+      label: "4. Aplikasi universitas",
+      date: latestAppDate,
+      description:
+        appsTotal > 0
+          ? hasSentToUniversity
+            ? `${appsTotal} aplikasi telah dikirim ke universitas`
+            : `${appsTotal} aplikasi sedang diproses tim MTAS`
+          : "Pilih universitas dan jurusan tujuanmu",
+      status:
+        hasAccepted || hasSentToUniversity || hasRejectedAll
+          ? "completed"
+          : appsTotal > 0 || (registrationApproved && biodataComplete && docsDone >= TOTAL_REQUIRED_DOCS)
+            ? "current"
+            : "upcoming",
+    },
+    {
+      label: "5. Hasil pengumuman",
+      date: latestReviewDate && (hasAccepted || hasRejectedAll) ? formatDate(latestReviewDate) : undefined,
+      description: hasAccepted
+        ? "Selamat! Kamu dinyatakan diterima di universitas tujuan"
+        : hasRejectedAll
+          ? "Belum lolos seleksi pada aplikasi sebelumnya"
+          : hasSentToUniversity
+            ? "Menunggu pengumuman resmi dari universitas"
+            : "Menunggu proses aplikasi universitas selesai",
+      status: hasAccepted ? "completed" : hasSentToUniversity || hasRejectedAll ? "current" : "upcoming",
+    },
+  ];
 
   const heroCta =
     registration.status === "needs_revision"
@@ -244,15 +326,7 @@ async function StudentDashboardContent() {
             Nomor registrasi {registration.registration_number}
           </p>
         </div>
-        <StatusTimeline
-          items={[
-            {
-              label: meta.label,
-              date: formatDate(registration.submitted_at),
-              status: registration.status === "approved" ? "completed" : "current",
-            },
-          ]}
-        />
+        <StatusTimeline items={timelineItems} />
       </section>
     </div>
   );

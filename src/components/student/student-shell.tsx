@@ -1,15 +1,19 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Bell, Menu, ChevronDown, LogOut, Settings } from "lucide-react";
+import { AlertCircle, Bell, Menu, ChevronDown, KeyRound, LogOut } from "lucide-react";
 import { StudentSidebar } from "./student-sidebar";
 import { StudentBottomNav } from "./student-bottom-nav";
 import { Avatar } from "@/components/ui/avatar";
+import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { toast } from "@/components/ui/toast";
+import { changePassword } from "@/app/ganti-password/actions";
 
 export function StudentShell({
   children,
@@ -24,7 +28,67 @@ export function StudentShell({
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSaving, setPasswordSaving] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const openPasswordModal = useCallback(() => {
+    setMenuOpen(false);
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordError("");
+    setPasswordOpen(true);
+  }, []);
+
+  const closePasswordModal = useCallback(() => {
+    if (passwordSaving) return;
+    setPasswordOpen(false);
+    setNewPassword("");
+    setConfirmPassword("");
+    setPasswordError("");
+  }, [passwordSaving]);
+
+  const submitPasswordChange = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (passwordSaving) return;
+      setPasswordError("");
+
+      if (newPassword.length < 8) {
+        setPasswordError("Password baru minimal 8 karakter.");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setPasswordError("Konfirmasi password tidak cocok.");
+        return;
+      }
+
+      setPasswordSaving(true);
+      try {
+        const result = await changePassword(newPassword);
+        if (!result.ok) {
+          setPasswordError(result.message);
+          return;
+        }
+        setPasswordOpen(false);
+        setNewPassword("");
+        setConfirmPassword("");
+        toast({
+          title: "Password diperbarui",
+          description: "Password baru berhasil disimpan.",
+          variant: "success",
+        });
+      } catch {
+        setPasswordError("Terjadi gangguan saat menyimpan password. Silakan coba lagi.");
+      } finally {
+        setPasswordSaving(false);
+      }
+    },
+    [confirmPassword, newPassword, passwordSaving]
+  );
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -122,14 +186,14 @@ export function StudentShell({
                     <p className="truncate text-sm font-semibold text-[var(--ink)]">{participantName}</p>
                     <p className="text-xs text-[var(--muted)]">Peserta {batch}</p>
                   </div>
-                  <Link
-                    href="/portal/pengaturan"
-                    onClick={() => setMenuOpen(false)}
+                  <button
+                    type="button"
+                    onClick={openPasswordModal}
                     className="mt-1 flex min-h-[42px] w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--primary-50)]"
                   >
-                    <Settings className="h-4 w-4 text-[var(--primary)]" />
-                    Pengaturan
-                  </Link>
+                    <KeyRound className="h-4 w-4 text-[var(--primary)]" />
+                    Ganti password
+                  </button>
                   <button
                     type="button"
                     onClick={handleSignOut}
@@ -149,6 +213,51 @@ export function StudentShell({
         </main>
       </div>
       <StudentBottomNav />
+      <Dialog
+        open={passwordOpen}
+        onClose={closePasswordModal}
+        title="Ganti password"
+        description="Buat password baru minimal 8 karakter untuk akunmu."
+        size="sm"
+      >
+        <form onSubmit={submitPasswordChange} className="space-y-4">
+          <Input
+            label="Password baru"
+            type="password"
+            required
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            placeholder="Minimal 8 karakter"
+            autoComplete="new-password"
+          />
+          <Input
+            label="Konfirmasi password"
+            type="password"
+            required
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            placeholder="Ketik ulang password baru"
+            autoComplete="new-password"
+          />
+          {passwordError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl bg-[var(--danger-50)] px-3 py-2.5 text-sm font-medium text-[var(--danger)]"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{passwordError}</span>
+            </div>
+          )}
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button type="button" variant="outline" onClick={closePasswordModal} disabled={passwordSaving}>
+              Batal
+            </Button>
+            <Button type="submit" isLoading={passwordSaving}>
+              Simpan password
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </div>
   );
 }
