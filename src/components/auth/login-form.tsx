@@ -67,7 +67,6 @@ export function LoginForm({ role }: LoginFormProps) {
     if (loading) return;
     setError("");
     setLoading(true);
-    let navigating = false;
 
     try {
       const email =
@@ -98,7 +97,11 @@ export function LoginForm({ role }: LoginFormProps) {
         return;
       }
 
-      navigating = true;
+      // Reset form state before navigating so cached route state stays clean on return.
+      setIdentifier("");
+      setPassword("");
+      setShowPassword(false);
+      setError("");
       if (verification.mustChangePassword) {
         router.replace("/ganti-password");
         router.refresh();
@@ -112,7 +115,7 @@ export function LoginForm({ role }: LoginFormProps) {
     } catch {
       setError("Terjadi gangguan saat masuk. Silakan coba beberapa saat lagi.");
     } finally {
-      if (!navigating) setLoading(false);
+      setLoading(false);
     }
   }
 

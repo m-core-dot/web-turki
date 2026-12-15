@@ -2025,3 +2025,67 @@ body {
   .mtas-invoice-verify__lead { font-size: 15px; }
 }
 
+/* Student Portal (DESIGN-GUIDE.md v1.0) */
+.mtas-portal {
+  font-family: var(--font);
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--bg) 0%, #ffffff 420px);
+}
+
+.mtas-portal-header {
+  background: rgba(242, 251, 250, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.mtas-portal-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--line);
+}
+
+.mtas-portal-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(18, 41, 42, 0.07);
+}
+
+.mtas-portal-hero {
+  background: linear-gradient(120deg, var(--primary-50), var(--primary-100));
+  border: 1px solid var(--primary-200);
+  border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(5, 164, 156, 0.14);
+}
+
+.mtas-portal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  transition: background-color 0.15s;
+}
+
+.mtas-portal-btn:hover {
+  background: var(--primary-hover);
+}
+
+.mtas-portal-heading em {
+  font-style: normal;
+  color: var(--mahogany);
+}
+
+.mtas-portal-bottom-nav {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgba(18, 41, 42, 0.07);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
