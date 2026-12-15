@@ -36,7 +36,7 @@ export default function ChangePasswordPage() {
       return;
     }
 
-    router.replace("/admin");
+    router.replace(result.destination);
     router.refresh();
   }
 

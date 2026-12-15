@@ -9,7 +9,7 @@ function normalizeWhatsAppPhone(value: string) {
 }
 
 function buildApprovedMessage(input: { participantName: string; email: string; nik: string; temporaryPassword: string }) {
-  return `Assalamu'alaikum! 😊\n\nTerima kasih telah menunggu. Kami informasikan bahwa formulir pendaftaran Anda telah DISETUJUI. 🎉\n\nSelanjutnya, silakan login ke akun peserta Mumtaza Turkiye untuk melengkapi berkas persyaratan dan melanjutkan proses pendaftaran kampus di Turki.\n\n🔗 Link Login: https://portal-turki.vercel.app/login\n\nGunakan:\n- Email / NIK: ${input.email} / ${input.nik}\n- Password: ${input.temporaryPassword}\n\nMohon segera login dan lengkapi data serta berkas yang diperlukan.\n\nTerima kasih telah mempercayakan proses kuliah ke Turki bersama Mumtaza. 🇹🇷`;
+  return `Assalamu'alaikum! 😊\n\nTerima kasih telah menunggu. Kami informasikan bahwa formulir pendaftaran Anda telah DISETUJUI. 🎉\n\nSelanjutnya, silakan login ke akun peserta Mumtaza Turkiye untuk melengkapi berkas persyaratan dan melanjutkan proses pendaftaran kampus di Turki.\n\n🔗 Link Login: https://portal-turki.vercel.app/login/peserta\n\nGunakan:\n- Email / NIK: ${input.email} / ${input.nik}\n- Password: ${input.temporaryPassword}\n\nMohon segera login dan lengkapi data serta berkas yang diperlukan.\n\nTerima kasih telah mempercayakan proses kuliah ke Turki bersama Mumtaza. 🇹🇷`;
 }
 
 async function sendText(input: { phone: string; text: string; recipient: string; template: string; registrationNumber?: string }) {

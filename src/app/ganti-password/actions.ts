@@ -17,9 +17,18 @@ export async function changePassword(newPassword: string) {
   const { error } = await admin.auth.admin.updateUserById(user.id, { password: newPassword });
   if (error) return { ok: false as const, message: "Password gagal diperbarui." };
 
-  // Clear must_change_password flag on both staff and registrations
-  await admin.from("staff").update({ must_change_password: false }).eq("auth_user_id", user.id);
-  await admin.from("registrations").update({ must_change_password: false }).eq("auth_user_id", user.id);
+  // Clear the flag on the user's record and preserve their portal role.
+  const { data: staff } = await admin
+    .from("staff")
+    .select("id, status")
+    .eq("auth_user_id", user.id)
+    .maybeSingle();
 
-  return { ok: true as const };
+  if (staff) {
+    await admin.from("staff").update({ must_change_password: false }).eq("auth_user_id", user.id);
+    return { ok: true as const, destination: "/admin" as const };
+  }
+
+  await admin.from("registrations").update({ must_change_password: false }).eq("auth_user_id", user.id);
+  return { ok: true as const, destination: "/portal" as const };
 }

@@ -55,7 +55,7 @@ export function PublicHeader() {
         </nav>
 
         <div className="nav-r">
-          <Link className="masuk" href="/login">
+          <Link className="masuk" href="/login/peserta">
             Masuk
           </Link>
           <Link className="btn sm" href="/registrasi">
@@ -100,7 +100,7 @@ export function PublicHeader() {
             })}
             <div className="mobile-actions">
               <Link
-                href="/login"
+                href="/login/peserta"
                 className="btn outline sm"
                 onClick={() => setOpen(false)}
               >

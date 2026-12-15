@@ -68,7 +68,7 @@ export function Header({ onMenuClick }: HeaderProps) {
     setMenuOpen(false);
     await getSupabaseBrowserClient().auth.signOut();
     toast({ title: "Berhasil keluar", description: "Anda telah keluar dari akun.", variant: "success" });
-    router.replace("/login");
+    router.replace("/login/staff");
     router.refresh();
   }, [router]);
 

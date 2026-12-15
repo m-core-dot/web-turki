@@ -18,7 +18,7 @@ async function AdminContent({ children }: { children: React.ReactNode }) {
     new Promise((resolve) => setTimeout(resolve, 1500)),
   ]);
   const { data: { user } } = userResult;
-  if (!user) redirect(`/login?next=${encodeURIComponent("/admin")}`);
+  if (!user) redirect(`/login/staff?next=${encodeURIComponent("/admin")}`);
 
   const { data: staff } = await getSupabaseAdminClient()
     .from("staff")

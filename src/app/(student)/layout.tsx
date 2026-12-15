@@ -16,7 +16,7 @@ async function StudentContent({ children }: { children: React.ReactNode }) {
     new Promise((resolve) => setTimeout(resolve, 1500)),
   ]);
   const { data: { user } } = userResult;
-  if (!user) redirect(`/login?next=${encodeURIComponent("/portal")}`);
+  if (!user) redirect(`/login/peserta?next=${encodeURIComponent("/portal")}`);
   const { data: registration } = await getSupabaseAdminClient().from("registrations").select("full_name, batch").eq("auth_user_id", user.id).maybeSingle();
   return <StudentShell participantName={registration?.full_name ?? user.user_metadata?.full_name ?? user.email ?? "Peserta"} batch={registration?.batch ?? "-"}>{children}</StudentShell>;
 }
