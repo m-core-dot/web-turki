@@ -15,11 +15,11 @@ const CITIES = [
 ];
 
 const UNIS = [
-  { n: "Universitas Mitra A", c: "Istanbul", l: "S1 · S2", img: "/img/istanbul-university.jpg" },
-  { n: "Universitas Mitra B", c: "Ankara", l: "S1 · S2 · S3", img: "/img/ankara-university.jpg" },
-  { n: "Universitas Mitra C", c: "Izmir", l: "S1", img: "/img/city-izmir.jpg" },
-  { n: "Universitas Mitra D", c: "Konya", l: "S1 · S2", img: "/img/necmettin-erbakan-university.jpg" },
-  { n: "Universitas Mitra E", c: "Bursa", l: "S1 · S2", img: "/img/bursa-uludag-university.jpg" },
+  { n: "Istanbul University", c: "Istanbul", l: "S1 · S2", img: "/img/istanbul-university.jpg" },
+  { n: "Ankara University", c: "Ankara", l: "S1 · S2 · S3", img: "/img/ankara-university.jpg" },
+  { n: "Dokuz Eylül University", c: "Izmir", l: "S1 · S2", img: "/img/city-izmir.jpg" },
+  { n: "Necmettin Erbakan University", c: "Konya", l: "S1 · S2", img: "/img/necmettin-erbakan-university.jpg" },
+  { n: "Bursa Uludağ University", c: "Bursa", l: "S1 · S2", img: "/img/bursa-uludag-university.jpg" },
 ];
 
 const TESTI = [
@@ -298,7 +298,12 @@ export function LandingPage() {
                 </div>
               </li>
             </ul>
-            <div className="ph" data-label="Foto kota atau kampus" />
+            <div
+              className="ph"
+              role="img"
+              aria-label="Suasana kampus universitas di Turki"
+              style={{ "--img": "url('/img/kampus-turki.jpg')" } as CSSProperties}
+            />
           </div>
         </div>
       </section>
