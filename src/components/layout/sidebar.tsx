@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { ADMIN_ADMISSION_NAV_ITEMS, ADMIN_NAV_ITEMS, ADMIN_SYSTEM_NAV_ITEMS, ADMIN_UNIVERSITY_NAV_ITEMS, APP_NAME } from "@/lib/constants";
+import { ADMIN_ADMISSION_NAV_ITEMS, ADMIN_NAV_ITEMS, ADMIN_SYSTEM_NAV_ITEMS, ADMIN_UNIVERSITY_NAV_ITEMS } from "@/lib/constants";
 import {
   LayoutDashboard,
   UserPlus,
@@ -58,7 +59,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const universityActive = ADMIN_UNIVERSITY_NAV_ITEMS.some((item) => pathname.startsWith(item.href));
   const [admissionOpen, setAdmissionOpen] = useState(admissionActive);
   const systemActive = ADMIN_SYSTEM_NAV_ITEMS.some((item) => pathname.startsWith(item.href));
+  const financeActive = pathname.startsWith("/admin/keuangan");
   const [universityOpen, setUniversityOpen] = useState(universityActive);
+  const [financeOpen, setFinanceOpen] = useState(financeActive);
   const [systemOpen, setSystemOpen] = useState(systemActive);
 
   return (
@@ -80,15 +83,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       >
         {/* Logo area */}
         <div className="flex h-[var(--header-height)] items-center justify-between border-b border-border px-5">
-          <Link href="/admin" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-700 text-xs font-bold text-white">
-              M
-            </div>
+          <Link href="/admin" className="flex items-center gap-2.5" onClick={onClose}>
+            <Image src="/logo.png" alt="Mumtaza Turkiye" width={34} height={34} className="rounded-lg" />
             <div>
-              <span className="text-sm font-bold tracking-tight text-foreground">
-                {APP_NAME}
+              <span className="block text-sm font-bold leading-tight tracking-tight text-foreground">
+                Mumtaza Turkiye
               </span>
-              <span className="ml-1.5 text-xs text-muted">Admin</span>
+              <span className="block text-xs text-muted">Admin</span>
             </div>
           </Link>
           <button
@@ -109,7 +110,65 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <li className="pt-3"><button type="button" onClick={() => setAdmissionOpen((open) => !open)} className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted" aria-expanded={admissionActive || admissionOpen}><span className="flex items-center gap-2"><ClipboardList className="h-4 w-4" />Admission</span><ChevronDown className={cn("h-4 w-4 transition-transform", (admissionActive || admissionOpen) && "rotate-180")} /></button>{(admissionActive || admissionOpen) && <ul className="mt-1 space-y-1 border-l border-border pl-2">{ADMIN_ADMISSION_NAV_ITEMS.map((item) => { const Icon = iconMap[item.icon]; const isActive = pathname.startsWith(item.href); return <li key={item.href}><Link href={item.href} onClick={onClose} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}>{Icon && <Icon className="h-[18px] w-[18px] shrink-0" />}{item.label}</Link></li>; })}</ul>}</li>
             <li className="pt-3"><button type="button" onClick={() => setUniversityOpen((open) => !open)} className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted" aria-expanded={universityActive || universityOpen}><span className="flex items-center gap-2"><GraduationCap className="h-4 w-4" />University</span><ChevronDown className={cn("h-4 w-4 transition-transform", (universityActive || universityOpen) && "rotate-180")} /></button>{(universityActive || universityOpen) && <ul className="mt-1 space-y-1 border-l border-border pl-2">{ADMIN_UNIVERSITY_NAV_ITEMS.map((item) => { const Icon = iconMap[item.icon]; const isActive = pathname.startsWith(item.href); return <li key={item.href}><Link href={item.href} onClick={onClose} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}>{Icon && <Icon className="h-[18px] w-[18px] shrink-0" />}{item.label}</Link></li>; })}</ul>}</li>
             <li><Link href="/admin/staff" onClick={() => { setAdmissionOpen(false); setUniversityOpen(false); setSystemOpen(false); onClose(); }} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", pathname.startsWith("/admin/staff") ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}><UserCog className="h-[18px] w-[18px] shrink-0" />Staff</Link></li>
-            {ADMIN_NAV_ITEMS.filter((item) => !["/admin/intake", "/admin/notifikasi", "/admin/audit-log"].includes(item.href)).slice(1).map((item) => { const Icon = iconMap[item.icon]; const isActive = pathname.startsWith(item.href); return <li key={item.href}><Link href={item.href} onClick={() => { setAdmissionOpen(false); setUniversityOpen(false); setSystemOpen(false); onClose(); }} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}>{Icon && <Icon className="h-[18px] w-[18px] shrink-0" />}{item.label}</Link></li>; })}
+            {ADMIN_NAV_ITEMS.filter((item) => !["/admin/intake", "/admin/notifikasi", "/admin/audit-log"].includes(item.href)).slice(1).map((item) => {
+              const Icon = iconMap[item.icon];
+              if (item.href === "/admin/keuangan") {
+                const expanded = financeActive || financeOpen;
+                return (
+                  <li key={item.href}>
+                    <button
+                      type="button"
+                      onClick={() => setFinanceOpen((open) => !open)}
+                      aria-expanded={expanded}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        financeActive ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground"
+                      )}
+                    >
+                      <span className="flex items-center gap-3">
+                        {Icon && <Icon className="h-[18px] w-[18px] shrink-0" />}
+                        {item.label}
+                      </span>
+                      <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />
+                    </button>
+                    {expanded && (
+                      <ul className="mt-1 space-y-1 border-l border-border pl-2">
+                        <li>
+                          <Link
+                            href="/admin/keuangan"
+                            onClick={onClose}
+                            className={cn(
+                              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                              pathname === "/admin/keuangan" || (pathname.startsWith("/admin/keuangan/") && !pathname.startsWith("/admin/keuangan/tagihan"))
+                                ? "bg-primary-50 text-primary-700"
+                                : "text-muted hover:bg-background-alt hover:text-foreground"
+                            )}
+                          >
+                            Semua Transaksi
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            href="/admin/keuangan/tagihan"
+                            onClick={onClose}
+                            className={cn(
+                              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                              pathname.startsWith("/admin/keuangan/tagihan")
+                                ? "bg-primary-50 text-primary-700"
+                                : "text-muted hover:bg-background-alt hover:text-foreground"
+                            )}
+                          >
+                            Tagihan Peserta Diterima
+                          </Link>
+                        </li>
+                      </ul>
+                    )}
+                  </li>
+                );
+              }
+              const isActive = pathname.startsWith(item.href);
+              return <li key={item.href}><Link href={item.href} onClick={() => { setAdmissionOpen(false); setUniversityOpen(false); setSystemOpen(false); onClose(); }} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}>{Icon && <Icon className="h-[18px] w-[18px] shrink-0" />}{item.label}</Link></li>;
+            })}
             <li><Link href="/admin/intake" onClick={() => { setAdmissionOpen(false); setUniversityOpen(false); setSystemOpen(false); onClose(); }} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", pathname.startsWith("/admin/intake") ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}><Calendar className="h-[18px] w-[18px] shrink-0" />Intake</Link></li>
             <li className="pt-3"><button type="button" onClick={() => setSystemOpen((open) => !open)} className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted" aria-expanded={systemActive || systemOpen}><span className="flex items-center gap-2"><Shield className="h-4 w-4" />Sistem</span><ChevronDown className={cn("h-4 w-4 transition-transform", (systemActive || systemOpen) && "rotate-180")} /></button>{(systemActive || systemOpen) && <ul className="mt-1 space-y-1 border-l border-border pl-2">{ADMIN_SYSTEM_NAV_ITEMS.map((item) => { const Icon = iconMap[item.icon]; const isActive = pathname.startsWith(item.href); return <li key={item.href}><Link href={item.href} onClick={onClose} className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors", isActive ? "bg-primary-50 text-primary-700" : "text-muted hover:bg-background-alt hover:text-foreground")}>{Icon && <Icon className="h-[18px] w-[18px] shrink-0" />}{item.label}</Link></li>; })}</ul>}</li>
           </ul>

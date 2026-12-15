@@ -323,6 +323,18 @@ body {
   text-shadow: 0 1px 6px rgba(14, 27, 61, 0.35);
 }
 
+.mtas-landing .collage .ph[data-label]::after {
+  inset: auto 0 0 0;
+  padding: 32px 12px 12px;
+  background: linear-gradient(
+    to top,
+    rgba(10, 59, 57, 0.88) 0%,
+    rgba(18, 41, 42, 0.48) 55%,
+    transparent 100%
+  );
+  line-height: 1.25;
+}
+
 .mtas-public .btn {
   display: inline-flex;
   align-items: center;

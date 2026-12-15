@@ -170,10 +170,34 @@ export function LandingPage() {
                 transform="translate(-12 4)"
               />
             </svg>
-            <div className="ph c1" data-label="Cappadocia" />
-            <div className="ph c2" data-label="Bosphorus" />
-            <div className="ph c3" data-label="Istanbul" />
-            <div className="ph c4" data-label="Kampus" />
+            <div
+              className="ph c1"
+              data-label="Istanbul University"
+              role="img"
+              aria-label="Kampus Istanbul University"
+              style={{ "--img": "url('/img/istanbul-university.jpg')" } as CSSProperties}
+            />
+            <div
+              className="ph c2"
+              data-label="Bursa Uludağ University"
+              role="img"
+              aria-label="Kampus Bursa Uludağ University"
+              style={{ "--img": "url('/img/bursa-uludag-university.jpg')" } as CSSProperties}
+            />
+            <div
+              className="ph c3"
+              data-label="Necmettin Erbakan University"
+              role="img"
+              aria-label="Kampus Necmettin Erbakan University"
+              style={{ "--img": "url('/img/necmettin-erbakan-university.jpg')" } as CSSProperties}
+            />
+            <div
+              className="ph c4"
+              data-label="Ankara University"
+              role="img"
+              aria-label="Kampus Ankara University"
+              style={{ "--img": "url('/img/ankara-university.jpg')" } as CSSProperties}
+            />
           </div>
         </div>
       </div>

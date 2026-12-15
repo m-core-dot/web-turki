@@ -15,6 +15,9 @@ export type AdminPayment = {
   amount: string;
   dueDate: string;
   status: PaymentStatus;
+  source?: "registration" | "bill";
+  detailHref?: string;
+  sortTimestamp?: number;
 };
 
 const formatAmount = (amount: number | null) =>
@@ -30,27 +33,59 @@ function mapPaymentStatus(status: string | null): PaymentStatus {
 }
 
 export async function fetchPayments() {
-  const { data, error } = await getSupabaseAdminClient()
-    .from("finance_transactions")
-    .select("id, registration_id, transaction_date, payment_number, participant_name, description, category, amount, status")
-    .order("transaction_date", { ascending: false });
+  const admin = getSupabaseAdminClient();
+  const [{ data, error }, { data: billsData }] = await Promise.all([
+    admin
+      .from("finance_transactions")
+      .select("id, registration_id, transaction_date, payment_number, participant_name, description, category, amount, status")
+      .order("transaction_date", { ascending: false }),
+    admin
+      .from("participant_bills")
+      .select("id, bill_number, registration_number, participant_name, university_name, title, total_amount, due_date, status, created_at")
+      .order("created_at", { ascending: false }),
+  ]);
 
   if (error) return { ok: false as const, message: error.message, data: [] as AdminPayment[] };
 
+  const registrationRows: AdminPayment[] = (data ?? []).map((item) => ({
+    id: item.id,
+    registrationId: item.registration_id,
+    transactionDate: new Date(item.transaction_date).toLocaleDateString("id-ID"),
+    paymentNumber: item.payment_number ?? "",
+    student: item.participant_name,
+    description: item.description,
+    category: item.category,
+    amount: formatAmount(item.amount),
+    dueDate: "-",
+    status: mapPaymentStatus(item.status),
+    source: "registration",
+    detailHref: `/admin/keuangan/${item.id}`,
+    sortTimestamp: new Date(item.transaction_date).getTime(),
+  }));
+
+  const billRows: AdminPayment[] = (billsData ?? []).map((bill) => ({
+    id: bill.id,
+    registrationId: bill.registration_number,
+    transactionDate: new Date(bill.created_at).toLocaleDateString("id-ID"),
+    paymentNumber: bill.bill_number,
+    student: bill.participant_name,
+    description: bill.university_name ? `${bill.title} — ${bill.university_name}` : bill.title,
+    category: "Tagihan Diterima",
+    amount: formatAmount(Number(bill.total_amount ?? 0)),
+    dueDate: bill.due_date ? new Date(bill.due_date).toLocaleDateString("id-ID") : "-",
+    status: mapPaymentStatus(bill.status),
+    source: "bill",
+    detailHref: "/admin/keuangan/tagihan",
+    sortTimestamp: new Date(bill.created_at).getTime(),
+  }));
+
+  const combined = [...billRows, ...registrationRows].sort(
+    (a, b) => (b.sortTimestamp ?? 0) - (a.sortTimestamp ?? 0)
+  );
+
   return {
     ok: true as const,
-    data: (data ?? []).map((item) => ({
-      id: item.id,
-      registrationId: item.registration_id,
-      transactionDate: new Date(item.transaction_date).toLocaleDateString("id-ID"),
-      paymentNumber: item.payment_number ?? "",
-      student: item.participant_name,
-      description: item.description,
-      category: item.category,
-      amount: formatAmount(item.amount),
-      dueDate: "-",
-      status: mapPaymentStatus(item.status),
-    })),
+    data: combined,
   };
 }
 

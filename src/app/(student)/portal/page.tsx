@@ -71,6 +71,22 @@ function statusMeta(status: string) {
   };
 }
 
+function applicationBadgeMeta(status: string) {
+  if (status === "accepted") {
+    return { label: "Diterima", className: "bg-[var(--success-50)] text-[var(--success)]" };
+  }
+  if (status === "rejected") {
+    return { label: "Tidak lolos", className: "bg-[var(--danger-50)] text-[var(--mahogany)]" };
+  }
+  if (status === "sent_to_university") {
+    return { label: "Dikirim ke universitas", className: "bg-[var(--primary-100)] text-[var(--primary-hover)]" };
+  }
+  if (status === "under_review") {
+    return { label: "Sedang direview", className: "bg-[var(--accent-50)] text-[var(--accent-700)]" };
+  }
+  return { label: "Diajukan", className: "bg-[var(--primary-100)] text-[var(--primary-hover)]" };
+}
+
 async function StudentDashboardContent() {
   await connection();
   const supabase = await getSupabaseServerClient();
@@ -108,7 +124,7 @@ async function StudentDashboardContent() {
       .eq("registration_number", registration.registration_number),
     admin
       .from("university_applications")
-      .select("status, submitted_at, reviewed_at")
+      .select("id, application_number, status, submitted_at, reviewed_at, intakes(name, announcement, universities(name))")
       .eq("registration_number", registration.registration_number)
       .order("submitted_at", { ascending: false }),
   ]);
@@ -120,13 +136,30 @@ async function StudentDashboardContent() {
   const docsDone = Math.min(uploadedDocsCount, TOTAL_REQUIRED_DOCS);
   const docsPct = Math.round((docsDone / TOTAL_REQUIRED_DOCS) * 100);
 
-  const applications = applicationRows ?? [];
+  const applications = (applicationRows ?? []).map((item) => {
+    const intake = Array.isArray(item.intakes) ? item.intakes[0] : item.intakes;
+    const university = intake?.universities
+      ? Array.isArray(intake.universities)
+        ? intake.universities[0]
+        : intake.universities
+      : null;
+    const intakeName = intake?.name && intake.name !== "Belum ditentukan" ? intake.name : "Primer";
+    return {
+      id: item.id,
+      applicationNumber: item.application_number || item.id,
+      university: university?.name ?? "Universitas",
+      intake: intakeName,
+      announcement: intake?.announcement ? String(intake.announcement) : "Akan diumumkan",
+      status: item.status,
+      submittedAt: item.submitted_at,
+      reviewedAt: item.reviewed_at,
+    };
+  });
+
   const appsTotal = applications.length;
   const hasAccepted = applications.some((app) => app.status === "accepted");
   const hasRejectedAll = appsTotal > 0 && applications.every((app) => app.status === "rejected");
-  const hasSentToUniversity = applications.some((app) => app.status === "sent_to_university");
-  const latestAppDate = applications[0]?.submitted_at ? formatDate(applications[0].submitted_at) : undefined;
-  const latestReviewDate = applications.find((app) => app.reviewed_at)?.reviewed_at;
+  const latestAppDate = applications[0]?.submittedAt ? formatDate(applications[0].submittedAt) : undefined;
 
   const meta = statusMeta(registration.status);
   const firstName = registration.full_name.split(" ")[0] || registration.full_name;
@@ -173,32 +206,21 @@ async function StudentDashboardContent() {
             : "upcoming",
     },
     {
-      label: "4. Aplikasi universitas",
+      label: "4. Aplikasi & pengumuman universitas",
       date: latestAppDate,
       description:
         appsTotal > 0
-          ? hasSentToUniversity
-            ? `${appsTotal} aplikasi telah dikirim ke universitas`
-            : `${appsTotal} aplikasi sedang diproses tim MTAS`
+          ? hasAccepted
+            ? "Selamat! Kamu sudah dinyatakan diterima di salah satu kampus"
+            : hasRejectedAll
+              ? "Belum lolos pada pilihan sebelumnya · Kamu bisa mendaftar ke kampus lain"
+              : `Memantau ${appsTotal} aplikasi universitas`
           : "Pilih universitas dan jurusan tujuanmu",
-      status:
-        hasAccepted || hasSentToUniversity || hasRejectedAll
-          ? "completed"
-          : appsTotal > 0 || (registrationApproved && biodataComplete && docsDone >= TOTAL_REQUIRED_DOCS)
-            ? "current"
-            : "upcoming",
-    },
-    {
-      label: "5. Hasil pengumuman",
-      date: latestReviewDate && (hasAccepted || hasRejectedAll) ? formatDate(latestReviewDate) : undefined,
-      description: hasAccepted
-        ? "Selamat! Kamu dinyatakan diterima di universitas tujuan"
-        : hasRejectedAll
-          ? "Belum lolos seleksi pada aplikasi sebelumnya"
-          : hasSentToUniversity
-            ? "Menunggu pengumuman resmi dari universitas"
-            : "Menunggu proses aplikasi universitas selesai",
-      status: hasAccepted ? "completed" : hasSentToUniversity || hasRejectedAll ? "current" : "upcoming",
+      status: hasAccepted
+        ? "completed"
+        : appsTotal > 0 || (registrationApproved && biodataComplete && docsDone >= TOTAL_REQUIRED_DOCS)
+          ? "current"
+          : "upcoming",
     },
   ];
 
@@ -327,6 +349,58 @@ async function StudentDashboardContent() {
           </p>
         </div>
         <StatusTimeline items={timelineItems} />
+
+        {appsTotal > 0 && (
+          <div className="mt-2 space-y-2.5 border-t border-[var(--line)] pt-4">
+            <p className="text-xs font-semibold text-[var(--muted)]">
+              Status per kampus ({appsTotal})
+            </p>
+            <div className="space-y-2.5">
+              {applications.map((app) => {
+                const badge = applicationBadgeMeta(app.status);
+                return (
+                  <div
+                    key={app.id}
+                    className="flex flex-col gap-2 rounded-xl border border-[var(--line)] bg-[var(--primary-50)]/45 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate text-sm font-semibold text-[var(--ink)]">{app.university}</p>
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.className}`}>
+                          {badge.label}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--muted)]">
+                        {app.intake} · Pengumuman: {app.announcement}
+                      </p>
+                    </div>
+                    <Link
+                      href={`/portal/aplikasi/${app.applicationNumber}`}
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:text-[var(--primary-hover)]"
+                    >
+                      Detail
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+            {!hasAccepted && (
+              <div className="flex flex-col gap-2 rounded-xl bg-[var(--primary-50)] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs text-[var(--muted)]">
+                  Masih ada kesempatan mendaftar ke kampus lain.
+                </p>
+                <Link
+                  href="/portal/universitas"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:text-[var(--primary-hover)]"
+                >
+                  Pilih universitas
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </div>
   );

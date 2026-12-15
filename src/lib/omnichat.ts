@@ -46,6 +46,154 @@ export async function sendInvoiceWhatsApp(input: { phone: string; participantNam
   return sendText({ phone: input.phone, text, recipient: input.participantName, template: "Invoice pembayaran terverifikasi", registrationNumber: input.registrationNumber });
 }
 
+export async function sendDocumentReviewWhatsApp(input: {
+  phone: string;
+  participantName: string;
+  registrationNumber: string;
+  documentType: string;
+  status: "approved" | "rejected" | "revision";
+  revisionNote?: string | null;
+}) {
+  const portalUrl = "https://portal-turki.vercel.app/portal/dokumen";
+  if (input.status === "approved") {
+    const text = `Assalamu'alaikum ${input.participantName}! 😊\n\nDokumen *${input.documentType}* Anda (${input.registrationNumber}) telah *DISETUJUI* oleh tim Mumtaza Turkiye. ✅\n\nSilakan pantau progres pendaftaran Anda di portal peserta:\n${portalUrl}\n\nTerima kasih. 🇹🇷`;
+    return sendText({
+      phone: input.phone,
+      text,
+      recipient: input.participantName,
+      template: "Dokumen disetujui",
+      registrationNumber: input.registrationNumber,
+    });
+  }
+
+  if (input.status === "rejected") {
+    const text = `Assalamu'alaikum ${input.participantName},\n\nMohon maaf, dokumen *${input.documentType}* Anda (${input.registrationNumber}) *DITOLAK* oleh tim Mumtaza Turkiye. ❌\n\nSilakan periksa kembali dan unggah dokumen yang sesuai melalui portal peserta:\n${portalUrl}\n\nTerima kasih. 🇹🇷`;
+    return sendText({
+      phone: input.phone,
+      text,
+      recipient: input.participantName,
+      template: "Dokumen ditolak",
+      registrationNumber: input.registrationNumber,
+    });
+  }
+
+  const trimmedNote = input.revisionNote?.trim();
+  const noteSection = trimmedNote ? `\n\n*Catatan revisi:*\n${trimmedNote}` : "";
+  const text = `Assalamu'alaikum ${input.participantName},\n\nDokumen *${input.documentType}* Anda (${input.registrationNumber}) memerlukan *REVISI*. 📝${noteSection}\n\nSilakan unggah ulang dokumen yang telah diperbaiki melalui portal peserta:\n${portalUrl}\n\nTerima kasih. 🇹🇷`;
+  return sendText({
+    phone: input.phone,
+    text,
+    recipient: input.participantName,
+    template: "Revisi dokumen diminta",
+    registrationNumber: input.registrationNumber,
+  });
+}
+
+export async function sendApplicationStatusWhatsApp(input: {
+  phone: string;
+  participantName: string;
+  registrationNumber: string;
+  applicationNumber: string;
+  university: string;
+  intake?: string;
+  status: "submitted" | "under_review" | "sent_to_university" | "accepted" | "rejected";
+  acceptedMajor?: string;
+}) {
+  const detailUrl = `https://portal-turki.vercel.app/portal/aplikasi/${input.applicationNumber}`;
+  const intakeLabel = input.intake && input.intake !== "Belum ditentukan" ? ` (${input.intake})` : "";
+  const majorLabel = input.acceptedMajor?.trim();
+
+  const statusCopy: Record<typeof input.status, { template: string; body: string }> = {
+    submitted: {
+      template: "Aplikasi diajukan",
+      body: `Status aplikasi Anda ke *${input.university}*${intakeLabel} saat ini: *DIAJUKAN* dan menunggu review tim Mumtaza Turkiye.`,
+    },
+    under_review: {
+      template: "Aplikasi sedang direview",
+      body: `Aplikasi Anda ke *${input.university}*${intakeLabel} saat ini *SEDANG DIREVIEW* oleh tim Mumtaza Turkiye. 🔍`,
+    },
+    sent_to_university: {
+      template: "Aplikasi dikirim ke universitas",
+      body: `Kabar baik! Aplikasi Anda ke *${input.university}*${intakeLabel} telah *DIKIRIM KE UNIVERSITAS*. 📨\n\nMohon menunggu pengumuman hasil seleksi resmi dari universitas.`,
+    },
+    accepted: {
+      template: "Aplikasi diterima",
+      body: majorLabel
+        ? `Selamat! 🎉 Anda dinyatakan *DITERIMA* di *${input.university}*${intakeLabel} pada jurusan *${majorLabel}*.`
+        : `Selamat! 🎉 Anda dinyatakan *DITERIMA* di *${input.university}*${intakeLabel}.`,
+    },
+    rejected: {
+      template: "Aplikasi ditolak",
+      body: `Mohon maaf, hasil seleksi aplikasi Anda ke *${input.university}*${intakeLabel} dinyatakan *TIDAK LOLOS*.\n\nTetap semangat! Anda masih dapat mendaftar ke kampus pilihan lainnya melalui portal peserta.`,
+    },
+  };
+
+  const { template, body } = statusCopy[input.status];
+  const text = `Assalamu'alaikum ${input.participantName},\n\n${body}\n\nNomor Aplikasi: ${input.applicationNumber}\nLihat detail progres:\n${detailUrl}\n\nTerima kasih telah mempercayakan proses kuliah ke Turki bersama Mumtaza Turkiye. 🇹🇷`;
+
+  return sendText({
+    phone: input.phone,
+    text,
+    recipient: input.participantName,
+    template,
+    registrationNumber: input.registrationNumber,
+  });
+}
+
+export async function sendParticipantBillWhatsApp(input: {
+  phone: string;
+  participantName: string;
+  registrationNumber: string;
+  billNumber: string;
+  invoiceNumber?: string;
+  invoiceUrl?: string;
+  university?: string | null;
+  acceptedMajor?: string | null;
+  items: Array<{ label: string; amount: number }>;
+  totalAmount: number;
+  dueDate?: string | null;
+  notes?: string | null;
+}) {
+  const formatRp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+  const itemLines = input.items.map((item) => `- ${item.label}: ${formatRp(item.amount)}`).join("\n");
+  const campusInfo = [input.university, input.acceptedMajor].filter(Boolean).join(" — ");
+  const dueLine = input.dueDate
+    ? `\nJatuh tempo: ${new Date(input.dueDate).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`
+    : "";
+  const invoiceLine = input.invoiceNumber && input.invoiceUrl
+    ? `\n\n*Nomor Invoice:* ${input.invoiceNumber}\nLihat & download invoice:\n${input.invoiceUrl}`
+    : "";
+  const noteLine = input.notes?.trim() ? `\n\nCatatan:\n${input.notes.trim()}` : "";
+
+  const text = `Assalamu'alaikum ${input.participantName}! 😊\n\nTagihan pembayaran lanjutan Anda (${input.billNumber})${campusInfo ? ` untuk *${campusInfo}*` : ""} telah tersedia.\n\n*Rincian Tagihan:*\n${itemLines}\n\n*Total Tagihan: ${formatRp(input.totalAmount)}*${dueLine}${invoiceLine}${noteLine}\n\nSilakan lakukan pembayaran dan unggah bukti bayar melalui portal peserta:\nhttps://portal-turki.vercel.app/portal/pembayaran\n\nTerima kasih. 🇹🇷`;
+
+  return sendText({
+    phone: input.phone,
+    text,
+    recipient: input.participantName,
+    template: "Tagihan peserta diterima",
+    registrationNumber: input.registrationNumber,
+  });
+}
+
+export async function sendParticipantBillRejectedWhatsApp(input: {
+  phone: string;
+  participantName: string;
+  registrationNumber: string;
+  billNumber: string;
+  title?: string | null;
+}) {
+  const text = `Assalamu'alaikum ${input.participantName},\n\nMohon maaf, bukti pembayaran untuk tagihan *${input.billNumber}*${input.title ? ` (${input.title})` : ""} belum dapat kami verifikasi (ditolak). ❌\n\nSilakan periksa kembali bukti transfer Anda dan unggah ulang melalui portal peserta:\nhttps://portal-turki.vercel.app/portal/pembayaran\n\nTerima kasih. 🇹🇷`;
+
+  return sendText({
+    phone: input.phone,
+    text,
+    recipient: input.participantName,
+    template: "Bukti tagihan ditolak",
+    registrationNumber: input.registrationNumber,
+  });
+}
+
 export async function sendTestWhatsApp(phone: string) {
   return sendText({ phone, recipient: "Test WhatsApp", template: "Test pesan WhatsApp", text: "Ini adalah pesan test notifikasi WhatsApp dari MTAS. Jika pesan ini diterima, integrasi Omnichat berhasil terhubung." });
 }

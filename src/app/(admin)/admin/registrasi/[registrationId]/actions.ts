@@ -95,9 +95,22 @@ export async function reviewParticipantDocument(id: string, status: "approved" |
   const supabase = getSupabaseAdminClient();
   const { data: document, error: lookupError } = await supabase.from("participant_documents").select("registration_number, document_type, revision_number").eq("id", id).single();
   if (lookupError || !document) return { ok: false as const, message: "Dokumen tidak ditemukan." };
-  const { error } = await supabase.from("participant_documents").update({ status, revision_note: status === "revision" ? revisionNote?.trim() || null : null, revision_number: status === "revision" ? document.revision_number + 1 : document.revision_number, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id);
+  const cleanNote = status === "revision" ? revisionNote?.trim() || null : null;
+  const { error } = await supabase.from("participant_documents").update({ status, revision_note: cleanNote, revision_number: status === "revision" ? document.revision_number + 1 : document.revision_number, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return { ok: false as const, message: error.message };
   await writeAuditLog(`${status === "approved" ? "Menyetujui" : status === "rejected" ? "Menolak" : "Meminta revisi"} dokumen ${document.document_type}`, document.registration_number);
+  const { data: registration } = await supabase.from("registrations").select("full_name, whatsapp_phone").eq("registration_number", document.registration_number).maybeSingle();
+  if (registration?.whatsapp_phone) {
+    const { sendDocumentReviewWhatsApp } = await import("@/lib/omnichat");
+    await sendDocumentReviewWhatsApp({
+      phone: registration.whatsapp_phone,
+      participantName: registration.full_name ?? document.registration_number,
+      registrationNumber: document.registration_number,
+      documentType: document.document_type,
+      status,
+      revisionNote: cleanNote,
+    });
+  }
   return { ok: true as const };
 }
 
