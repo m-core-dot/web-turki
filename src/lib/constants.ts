@@ -10,7 +10,8 @@ export const SITE_CONFIG = {
   whatsappBaseUrl: "https://wa.me/62XXXXXXXXXX",
   email: "hello@mumtazacenter.com",
   instagramUrl: "https://instagram.com/mumtazacenter",
-  copyright: "© 2026 Mumtaza Center · Jakarta, Indonesia. Semua hak dilindungi.",
+  copyright:
+    "© 2026 Mumtaza Center · Bojonegoro, Indonesia. Semua hak dilindungi.",
 } as const;
 
 export const ADMIN_NAV_ITEMS = [
@@ -36,7 +37,11 @@ export const ADMIN_UNIVERSITY_NAV_ITEMS = [
     href: "/admin/universitas",
     icon: "GraduationCap" as const,
   },
-  { label: "Fakultas dan Jurusan", href: "/admin/jurusan", icon: "BookOpen" as const },
+  {
+    label: "Fakultas dan Jurusan",
+    href: "/admin/jurusan",
+    icon: "BookOpen" as const,
+  },
 ] as const;
 
 export const ADMIN_SYSTEM_NAV_ITEMS = [

@@ -3,7 +3,6 @@
 import type { CSSProperties } from "react";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Dropdown, type DropdownOption } from "@/components/ui/dropdown";
 import { SITE_CONFIG } from "@/lib/constants";
 
 const CITIES = [
@@ -39,18 +38,6 @@ const TESTI = [
     n: "Nama alumni",
     u: "Universitas, Kota",
   },
-];
-
-const CITY_OPTIONS: DropdownOption[] = [
-  { value: "", label: "Semua kota" },
-  ...CITIES.map((city) => ({ value: city.n, label: city.n })),
-];
-
-const LEVEL_OPTIONS: DropdownOption[] = [
-  { value: "", label: "Semua jenjang" },
-  { value: "S1", label: "S1" },
-  { value: "S2", label: "S2" },
-  { value: "S3", label: "S3" },
 ];
 
 function phStyle(g: string[], img: string): CSSProperties {
@@ -110,7 +97,7 @@ export function LandingPage() {
                   <path d="m2 9 10-5 10 5-10 5L2 9Z" />
                   <path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5" />
                 </svg>
-                <div>
+                <div className="min-w-0 flex-1">
                   <label htmlFor="q">Jurusan</label>
                   <input
                     id="q"
@@ -118,26 +105,6 @@ export function LandingPage() {
                     placeholder="Mis. Teknik, Kedokteran"
                   />
                 </div>
-              </div>
-
-              <div className="field">
-                <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z" />
-                  <circle cx="12" cy="9.5" r="2.5" />
-                </svg>
-                <Dropdown name="kota" label="Kota" options={CITY_OPTIONS} />
-              </div>
-
-              <div className="field">
-                <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="3" />
-                  <path d="M8 9h8M8 13h8M8 17h5" />
-                </svg>
-                <Dropdown
-                  name="jenjang"
-                  label="Jenjang"
-                  options={LEVEL_OPTIONS}
-                />
               </div>
 
               <button className="btn" type="submit">
