@@ -83,7 +83,7 @@ export async function createRegistration(input: RegistrationInput, payment?: { a
     major: values.major?.trim() || null,
     preferences,
     source: parsed.source,
-    source_other: parsed.source === "Lainnya" ? parsed.sourceOther : null,
+    source_other: ["Teman", "Sekolah", "Lainnya"].includes(parsed.source) ? parsed.sourceOther : null,
     batch: new Date().getFullYear(),
     ...(payment ? { payment_amount: payment.amount, payment_unique_code: payment.uniqueCode, payment_status: "proof_submitted", proof_file_name: payment.proofFileName, proof_storage_path: payment.proofStoragePath, ...(payment.proofDriveFileId ? { proof_drive_file_id: payment.proofDriveFileId } : {}), ...(payment.proofDriveUrl ? { proof_drive_url: payment.proofDriveUrl } : {}), payment_submitted_at: new Date().toISOString() } : {}),
   };

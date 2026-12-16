@@ -13,15 +13,46 @@ export async function checkPublicNik(nik: string) {
     : { available: false, message: "NIK sudah terdaftar dan registrasinya masih menunggu review." };
 }
 
+type WilayahItem = { id: string; name: string };
+
+const WILAYAH_API_BASE = "https://emsifa.github.io/api-wilayah-indonesia/api";
+
 export async function getAddressSuggestions() {
-  const { data, error } = await getSupabaseAdminClient()
-    .from("registrations")
-    .select("regency, province")
-    .order("province", { ascending: true });
-  if (error) return { cities: [] as string[], provinces: [] as string[] };
-  const cities = [...new Set((data ?? []).map((item) => item.regency?.trim()).filter(Boolean))].sort();
-  const provinces = [...new Set((data ?? []).map((item) => item.province?.trim()).filter(Boolean))].sort();
-  return { cities, provinces };
+  try {
+    const provRes = await fetch(`${WILAYAH_API_BASE}/provinces.json`, {
+      next: { revalidate: 86400 },
+    });
+    if (!provRes.ok) return { cities: [] as string[], provinces: [] as string[] };
+    const provinceRows = (await provRes.json()) as WilayahItem[];
+    const provinces = provinceRows.map((p) => p.name.trim()).filter(Boolean).sort();
+
+    const regencyResults = await Promise.allSettled(
+      provinceRows.map(async (prov) => {
+        const res = await fetch(`${WILAYAH_API_BASE}/regencies/${encodeURIComponent(prov.id)}.json`, {
+          next: { revalidate: 86400 },
+        });
+        if (!res.ok) return [] as WilayahItem[];
+        return (await res.json()) as WilayahItem[];
+      })
+    );
+
+    const citySet = new Set<string>();
+    for (const result of regencyResults) {
+      if (result.status === "fulfilled") {
+        for (const item of result.value) {
+          const name = item.name?.trim();
+          if (name) citySet.add(name);
+        }
+      }
+    }
+
+    return {
+      cities: Array.from(citySet).sort(),
+      provinces,
+    };
+  } catch {
+    return { cities: [] as string[], provinces: [] as string[] };
+  }
 }
 
 export async function getPaymentQuote() {
