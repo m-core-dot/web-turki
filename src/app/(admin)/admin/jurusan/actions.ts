@@ -9,9 +9,10 @@ export type FacultyMajor = {
   faculty: string;
   university: string;
   degree: string;
+  academicYear: string | null;
+  currency: "TRY" | "USD";
   status: "active" | "inactive";
   semesterFee: number | null;
-  currency: string;
   type: "faculty" | "major";
 };
 
@@ -36,7 +37,7 @@ async function nextCode(table: "faculties" | "majors", prefix: "FAC" | "MJR", rp
   return generateFallbackCode(table, prefix);
 }
 
-export async function createFacultyMajor(values: { name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }) {
+export async function createFacultyMajor(values: { name: string; universityId: string; faculty: string; degree: string; academicYear: string | null; currency: "TRY" | "USD"; status: "active" | "inactive"; semesterFee: number | null }) {
   const supabase = getSupabaseAdminClient();
   const { data: faculty, error: facultyError } = await supabase
     .from("faculties")
@@ -74,6 +75,8 @@ export async function createFacultyMajor(values: { name: string; universityId: s
     code: majorCode,
     name: values.name,
     degree: values.degree,
+    academic_year: values.academicYear,
+    currency: values.currency,
     status: values.status,
     semester_fee: values.semesterFee,
   });
@@ -81,7 +84,7 @@ export async function createFacultyMajor(values: { name: string; universityId: s
   return { ok: true as const };
 }
 
-export async function updateFacultyMajor(id: string, values: { name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }) {
+export async function updateFacultyMajor(id: string, values: { name: string; universityId: string; faculty: string; degree: string; academicYear: string | null; currency: "TRY" | "USD"; status: "active" | "inactive"; semesterFee: number | null }) {
   const supabase = getSupabaseAdminClient();
   const { data: faculty, error: facultyError } = await supabase
     .from("faculties")
@@ -105,13 +108,13 @@ export async function updateFacultyMajor(id: string, values: { name: string; uni
 
   const { error } = await supabase
     .from("majors")
-    .update({ faculty_id: facultyId, name: values.name, degree: values.degree, status: values.status, semester_fee: values.semesterFee })
+    .update({ faculty_id: facultyId, name: values.name, degree: values.degree, academic_year: values.academicYear, currency: values.currency, status: values.status, semester_fee: values.semesterFee })
     .eq("id", id);
   if (error) throw new Error(error.message);
   return { ok: true as const };
 }
 
-export async function importFacultyMajors(rows: Array<{ name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }>) {
+export async function importFacultyMajors(rows: Array<{ name: string; universityId: string; faculty: string; degree: string; academicYear: string | null; currency: "TRY" | "USD"; status: "active" | "inactive"; semesterFee: number | null }>) {
   const supabase = getSupabaseAdminClient();
   let created = 0;
   let updated = 0;
@@ -149,7 +152,7 @@ export async function importFacultyMajors(rows: Array<{ name: string; university
     if (existingMajor) {
       const { error } = await supabase
         .from("majors")
-        .update({ status: row.status, semester_fee: row.semesterFee })
+        .update({ academic_year: row.academicYear, currency: row.currency, status: row.status, semester_fee: row.semesterFee })
         .eq("id", existingMajor.id);
       if (error) throw new Error(error.message);
       updated += 1;
@@ -160,6 +163,8 @@ export async function importFacultyMajors(rows: Array<{ name: string; university
         code: majorCode,
         name: row.name,
         degree: row.degree,
+        academic_year: row.academicYear,
+        currency: row.currency,
         status: row.status,
         semester_fee: row.semesterFee,
       });
@@ -174,14 +179,14 @@ export async function importFacultyMajors(rows: Array<{ name: string; university
 export async function fetchFacultyMajors() {
   const { data, error } = await getSupabaseAdminClient()
     .from("majors")
-    .select("id, code, name, degree, status, semester_fee, faculties!inner(name, universities!inner(name))")
+    .select("id, code, name, degree, academic_year, currency, status, semester_fee, faculties!inner(name, universities!inner(name))")
     .order("name");
   if (error) return { ok: false as const, message: error.message, data: [] as FacultyMajor[] };
   return {
     ok: true as const,
     data: (data ?? []).map((item) => {
       const faculty = item.faculties as unknown as { name: string; universities: { name: string } };
-      return { id: item.id, code: item.code, name: item.name, degree: item.degree, status: item.status, semesterFee: item.semester_fee, currency: "TRY", faculty: faculty.name, university: faculty.universities.name, type: "major" as const };
+      return { id: item.id, code: item.code, name: item.name, degree: item.degree, academicYear: item.academic_year, currency: (item.currency === "USD" ? "USD" : "TRY") as "TRY" | "USD", status: item.status, semesterFee: item.semester_fee, faculty: faculty.name, university: faculty.universities.name, type: "major" as const };
     }),
   };
 }
