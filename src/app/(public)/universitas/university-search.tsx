@@ -6,13 +6,18 @@ import { ArrowUpRight, MapPin, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { University } from "@/app/(admin)/admin/universitas/actions";
 
-export function UniversitySearch({ universities }: { universities: University[] }) {
+export function UniversitySearch({ universities, initialCity = "" }: { universities: University[]; initialCity?: string }) {
   const [query, setQuery] = useState("");
+  const [city, setCity] = useState(initialCity);
+  const cities = useMemo(() => [...new Set(universities.map((university) => university.city))].sort(), [universities]);
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
-    if (!normalized) return universities;
-    return universities.filter((university) => `${university.name} ${university.city}`.toLocaleLowerCase().includes(normalized));
-  }, [query, universities]);
+    return universities.filter((university) => {
+      const matchesQuery = !normalized || `${university.name} ${university.city}`.toLocaleLowerCase().includes(normalized);
+      const matchesCity = !city || university.city === city;
+      return matchesQuery && matchesCity;
+    });
+  }, [city, query, universities]);
 
   return (
     <div className="directory-content">
@@ -26,6 +31,13 @@ export function UniversitySearch({ universities }: { universities: University[] 
             aria-label="Cari universitas atau kota"
             className="mtas-input"
           />
+        </div>
+        <div className="directory-filter">
+          <label htmlFor="university-city">Kota</label>
+          <select id="university-city" value={city} onChange={(event) => setCity(event.target.value)} aria-label="Filter kota">
+            <option value="">Semua kota</option>
+            {cities.map((item) => <option key={item} value={item}>{item}</option>)}
+          </select>
         </div>
         <Link href="/jurusan" className="btn ghost directory-action">
           Cek Universitas/Jurusan

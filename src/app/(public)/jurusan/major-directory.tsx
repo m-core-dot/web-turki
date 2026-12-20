@@ -6,8 +6,8 @@ import { Card } from "@/components/ui/card";
 
 type MajorRow = { id: string; name: string; degree: string; faculty: string; university: string; city: string };
 
-export function MajorDirectory({ majors, universities, initialUniversity }: { majors: MajorRow[]; universities: string[]; initialUniversity?: string }) {
-  const [query, setQuery] = useState("");
+export function MajorDirectory({ majors, universities, initialUniversity, initialQuery }: { majors: MajorRow[]; universities: string[]; initialUniversity?: string; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery ?? "");
   const [university, setUniversity] = useState(initialUniversity ?? "");
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);

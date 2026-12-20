@@ -1752,6 +1752,37 @@ body {
   padding-left: 44px;
 }
 
+.directory-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.directory-filter label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.directory-filter select {
+  min-width: 150px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.directory-filter select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(5, 164, 156, 0.14);
+}
+
 .directory-action {
   min-width: 128px;
   text-decoration: none;
@@ -1951,6 +1982,13 @@ body {
   }
   .directory-search {
     max-width: none;
+  }
+  .directory-filter {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .directory-filter select {
+    flex: 1;
   }
   .directory-action {
     width: 100%;

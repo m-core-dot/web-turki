@@ -103,7 +103,7 @@ export function LandingPage() {
 
             <form
               className="search"
-              action="/universitas"
+                          action="/jurusan"
               method="get"
               role="search"
             >
@@ -250,7 +250,7 @@ export function LandingPage() {
             aria-label="Daftar universitas"
           >
             {UNIS.map((uni, i) => (
-              <article key={uni.n} className="card">
+              <article key={uni.n} className="card" role="link" tabIndex={0} onClick={() => { window.location.href = `/jurusan?university=${encodeURIComponent(uni.n)}`; }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); window.location.href = `/jurusan?university=${encodeURIComponent(uni.n)}`; } }}>
                 <div
                   className="ph"
                   style={phStyle(CITIES[i % CITIES.length].g, uni.img)}
@@ -266,7 +266,7 @@ export function LandingPage() {
                 <p className="meta">{uni.c}</p>
                 <div className="row">
                   <b>{uni.l}</b>
-                  <Link href="/universitas">Lihat detail</Link>
+                  <Link href={`/jurusan?university=${encodeURIComponent(uni.n)}`} onClick={(event) => event.stopPropagation()}>Lihat detail</Link>
                 </div>
               </article>
             ))}

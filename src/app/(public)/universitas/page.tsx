@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { fetchUniversities } from "@/app/(admin)/admin/universitas/actions";
 import { UniversitySearch } from "./university-search";
 
-async function PublicUniversitiesContent() {
+async function PublicUniversitiesContent({ searchParams }: { searchParams: Promise<{ kota?: string }> }) {
   const result = await fetchUniversities();
   const universities = result.ok
     ? result.data.filter((item) => item.status === "active")
@@ -18,13 +18,13 @@ async function PublicUniversitiesContent() {
           <p>Data universitas yang tersedia akan muncul di halaman ini.</p>
         </div>
       ) : (
-        <UniversitySearch universities={universities} />
+        <UniversitySearch universities={universities} initialCity={(await searchParams).kota ?? ""} />
       )}
     </>
   );
 }
 
-export default function PublicUniversitiesPage() {
+export default function PublicUniversitiesPage({ searchParams }: { searchParams: Promise<{ kota?: string }> }) {
   return (
     <div className="mtas-directory">
       <div className="wrap directory-wrap">
@@ -46,7 +46,7 @@ export default function PublicUniversitiesPage() {
             </div>
           }
         >
-          <PublicUniversitiesContent />
+          <PublicUniversitiesContent searchParams={searchParams} />
         </Suspense>
       </div>
     </div>
