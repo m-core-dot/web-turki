@@ -24,22 +24,34 @@ const UNIS = [
 
 const TESTI = [
   {
-    t: "Alhamdulillah, proses pendaftaran dari konsultasi jurusan sampai dokumen terverifikasi sangat terbantu. Semua progres bisa dipantau langsung dari portal.",
-    n: "Ahmad Fadhil",
-    u: "Istanbul University, Istanbul",
+    t: "Assalamu'alaikum wr.wb. Kami wali Alvin Fadly Al Rozie mengucapkan terima kasih kepada seluruh team Mumtaza. Dari proses pendaftaran, pengumuman kelulusan, pengurusan visa, proses keberangkatan di bandara, penjemputan di Turki, dicarikan rumah untuk tinggal di Turki dll semuanya sangat sigap dan memuaskan. Semoga semuanya menjadikan amal kebaikan buat Team Mumtaza. Ma syaa Allah tabarakallah. Jazakumullah khayran, recommended banget Mumtaza, sukses terus Mumtaza....",
+    n: "Tati Suhartati",
+    u: "Wali Alvin Fadly Al Rozie · Sakarya University",
     img: "/img/alumni-1.svg",
   },
   {
-    t: "Tim Mumtaza sabar mendampingi revisi berkas hingga pengumuman diterima di Ankara. Informasinya jelas dan selalu update lewat WhatsApp.",
-    n: "Aisyah Rahmadani",
-    u: "Ankara University, Ankara",
+    t: "Terimakasih untuk semua tim Mumtaza Turki yang sudah bergerak dalam senyap, sehat selalu, Allah mudahkan urusannya dan menjadi amal jariah kelak.. Jazakumullahu khairan jaza...",
+    n: "Nur Fadhliah",
+    u: "Wali Dirra Esya Humaira · Erciyes University",
     img: "/img/alumni-2.svg",
   },
   {
-    t: "Dari persiapan berkas, pemilihan kampus, sampai keberangkatan ke Bursa semuanya terarah. Sangat membantu bagi calon mahasiswa Indonesia.",
-    n: "Muhammad Rizki",
-    u: "Bursa Uludağ University, Bursa",
+    t: "Yang terhormat seluruh jajaran pengurus Mumtaza, kami selaku orang tua M. Dani Zulfikar menyampaikan banyak-banyak terima kasih atas segala bantuannya untuk menghantarkan anak kami ke Turki guna memenuhi panggilan hatinya untuk bisa menuntut ilmu di sana. Semoga nasihat-nasihat para ustadz jadi penuntun anak kami dan yang lain. Mudah-mudahan anak-anak akan selalu menjadi anak-anak yang sholeh-sholehah, berilmu, dan bermartabat. Mohon maaf apabila banyak kesalahan anak kami selama mengikuti pelajaran di pondok hingga keberangkatan ke Turki.",
+    n: "Rosidah",
+    u: "Wali Mohammad Dani Zulfikar · Eskisehir Osmangazi University",
     img: "/img/alumni-3.svg",
+  },
+  {
+    t: "Assalamu'alaikum wr.wb. Kami wali dari Fikriyah Dwi Nastiti mengucapkan terima kasih kepada seluruh team Mumtaza. Dari proses pendaftaran, pengumuman kelulusan, pengurusan visa, proses keberangkatan di bandara, penjemputan di Turki, dicarikan rumah untuk tinggal di Turki dll semuanya sangat sigap dan memuaskan. Semoga semuanya menjadikan amal kebaikan buat Team Mumtaza. Ma syaa Allah tabarakallah. Jazakumullah khayran, ustadz.",
+    n: "Budi Riyanto",
+    u: "Wali Fikriyah Dwi Nastiti · Gaziantep University",
+    img: "/img/alumni-1.svg",
+  },
+  {
+    t: "Terima kasih buat para pengurus Mumtaza yang telah memfasilitasi ananda kami, dari mulai proses pendaftaran hingga sampai di tempat tujuan. Kami selaku orang tua sangat puas dengan pengurusan para pengurus Mumtaza yang penuh perhatian dan tanggung jawab yang luar biasa terhadap ananda kami. Semoga Allah membalas semua kebaikan yang telah diberikan untuk ananda kami, dan semoga kita tetap terus bisa menjalin tali silaturahim ini sampai kapanpun dan anak-anak kita semua selesai tepat waktunya atau lebih awal. Aamiin....",
+    n: "Ade Muflicha Savitri",
+    u: "Wali Muhammad Albyzaad Akbar · Abant Izzet Baysal University",
+    img: "/img/alumni-2.svg",
   },
 ];
 
