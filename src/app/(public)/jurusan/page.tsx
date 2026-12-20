@@ -4,16 +4,16 @@ import { PageHeader } from "@/components/shared/page-header";
 import { getSupabaseAdminClient } from "@/lib/supabase/server";
 import { MajorDirectory } from "./major-directory";
 
-type MajorRow = { id: string; name: string; degree: string; faculty: string; university: string; city: string };
+type MajorRow = { id: string; name: string; degree: string; faculty: string; university: string; city: string; semesterFee: number | null; currency: string; academicYear: string | null };
 
 async function fetchPublicMajors(): Promise<{ ok: true; data: MajorRow[] } | { ok: false; message: string; data: MajorRow[] }> {
   const supabase = getSupabaseAdminClient();
-  const { data, error } = await supabase.from("majors").select("id, name, degree, faculties(name, universities(name, city))").eq("status", "active").order("name");
+  const { data, error } = await supabase.from("majors").select("id, name, degree, semester_fee, currency, academic_year, faculties(name, universities(name, city))").eq("status", "active").order("name");
   if (error) return { ok: false, message: error.message, data: [] };
   const majors = (data ?? []).flatMap((item) => {
     const faculty = Array.isArray(item.faculties) ? item.faculties[0] : item.faculties;
     const university = faculty && (Array.isArray(faculty.universities) ? faculty.universities[0] : faculty.universities);
-    return faculty && university ? [{ id: item.id, name: item.name, degree: item.degree, faculty: faculty.name, university: university.name, city: university.city }] : [];
+    return faculty && university ? [{ id: item.id, name: item.name, degree: item.degree, faculty: faculty.name, university: university.name, city: university.city, semesterFee: item.semester_fee, currency: item.currency ?? "TRY", academicYear: item.academic_year }] : [];
   });
   return { ok: true, data: majors };
 }
