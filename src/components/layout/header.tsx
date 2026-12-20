@@ -9,7 +9,12 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-import { getCurrentStaffProfile, updateCurrentStaffProfile } from "./header-actions";
+import {
+  getCurrentStaffProfile,
+  updateCurrentStaffProfile,
+  fetchAdminNotifications,
+  type AdminNotification,
+} from "./header-actions";
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -28,7 +33,36 @@ export function Header({ onMenuClick }: HeaderProps) {
   const [profileJobRole, setProfileJobRole] = useState("");
   const [profileStatus, setProfileStatus] = useState("active");
   const [profileSaving, setProfileSaving] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
+  const [readNotifications, setReadNotifications] = useState<string[]>([]);
+  const [readStateLoaded, setReadStateLoaded] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
+  const readStateKey = "mtas-admin-read-notifications";
+
+  const unreadNotifications = notifications.filter((notification) => !readNotifications.includes(notification.id));
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(readStateKey);
+      setReadNotifications(stored ? JSON.parse(stored) as string[] : []);
+    } catch {
+      setReadNotifications([]);
+    } finally {
+      setReadStateLoaded(true);
+    }
+
+    void fetchAdminNotifications().then((result) => {
+      if (result.ok) setNotifications(result.items);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (readStateLoaded) {
+      window.localStorage.setItem(readStateKey, JSON.stringify(readNotifications));
+    }
+  }, [readNotifications, readStateLoaded]);
 
   useEffect(() => {
     void getCurrentStaffProfile().then((profile) => {
@@ -45,11 +79,14 @@ export function Header({ onMenuClick }: HeaderProps) {
   }, []);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !notificationsOpen) return;
 
     const closeOnOutsideClick = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      if (menuOpen && menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
+      }
+      if (notificationsOpen && notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+        setNotificationsOpen(false);
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -103,10 +140,33 @@ export function Header({ onMenuClick }: HeaderProps) {
         {/* Right side */}
         <div className="flex items-center gap-2">
           {/* Notifications */}
-          <button type="button" aria-label="Buka notifikasi" className="relative rounded-lg p-2 text-muted hover:bg-background-alt hover:text-foreground">
-            <Bell className="h-5 w-5" />
-            <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger-500" />
-          </button>
+          <div ref={notificationRef} className="relative">
+            <button
+              type="button"
+              aria-label="Buka notifikasi"
+              aria-expanded={notificationsOpen}
+              onClick={() => setNotificationsOpen((open) => !open)}
+              className="relative rounded-lg p-2 text-muted hover:bg-background-alt hover:text-foreground"
+            >
+              <Bell className="h-5 w-5" />
+              {unreadNotifications.length > 0 && <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-danger-500" />}
+            </button>
+            {notificationsOpen && <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-border bg-surface p-2 shadow-dropdown">
+              <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                <p className="text-sm font-semibold text-foreground">Notifikasi</p>
+                {unreadNotifications.length > 0 && <button type="button" className="text-xs text-primary-600 hover:underline" onClick={() => setReadNotifications(notifications.map((notification) => notification.id))}>Tandai semua dibaca</button>}
+              </div>
+              <div className="max-h-80 overflow-y-auto">
+                {notifications.length === 0 ? <p className="px-3 py-6 text-center text-sm text-muted">Belum ada notifikasi.</p> : notifications.map((notification) => {
+                  const isUnread = !readNotifications.includes(notification.id);
+                  return <button key={notification.id} type="button" className={`flex w-full gap-3 rounded-lg px-3 py-3 text-left hover:bg-background-alt ${isUnread ? "bg-background-alt" : ""}`} onClick={() => setReadNotifications((current) => current.includes(notification.id) ? current : [...current, notification.id])}>
+                    <span className={`mt-1 h-2 w-2 shrink-0 rounded-full ${isUnread ? "bg-primary-500" : "bg-border"}`} aria-hidden="true" />
+                    <span className="min-w-0"><span className="block text-sm font-medium text-foreground">{notification.title}</span><span className="block truncate text-xs text-muted">{notification.description}</span><span className="block text-xs text-muted">{notification.createdAt}</span></span>
+                  </button>;
+                })}
+              </div>
+            </div>}
+          </div>
 
           {/* User menu */}
           <div ref={menuRef} className="relative">

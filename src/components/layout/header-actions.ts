@@ -3,6 +3,42 @@
 import { getSupabaseAdminClient, getSupabaseServerClient } from "@/lib/supabase/server";
 import { staffInputSchema } from "@/lib/staff";
 
+export type AdminNotification = {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: string;
+};
+
+export async function fetchAdminNotifications(): Promise<
+  { ok: true; items: AdminNotification[] } | { ok: false; items: AdminNotification[] }
+> {
+  const admin = getSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("notification_logs")
+    .select("notification_number, template, recipient, channel, status, created_at, sent_at")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) {
+    console.error("Failed to load admin notifications", error.message);
+    return { ok: false, items: [] };
+  }
+
+  return {
+    ok: true,
+    items: (data ?? []).map((item) => ({
+      id: item.notification_number,
+      title: item.template || "Notifikasi baru",
+      description: `${item.recipient} · ${item.channel} · ${item.status === "sent" ? "Terkirim" : "Gagal"}`,
+      createdAt: new Date(item.created_at || item.sent_at).toLocaleString("id-ID", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }),
+    })),
+  };
+}
+
 export async function updateCurrentStaffProfile(input: unknown) {
   const parsed = staffInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, message: "Data profil tidak valid." };

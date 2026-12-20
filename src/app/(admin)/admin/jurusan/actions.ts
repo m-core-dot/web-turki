@@ -81,6 +81,36 @@ export async function createFacultyMajor(values: { name: string; universityId: s
   return { ok: true as const };
 }
 
+export async function updateFacultyMajor(id: string, values: { name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }) {
+  const supabase = getSupabaseAdminClient();
+  const { data: faculty, error: facultyError } = await supabase
+    .from("faculties")
+    .select("id")
+    .eq("university_id", values.universityId)
+    .eq("name", values.faculty)
+    .maybeSingle();
+  if (facultyError) throw new Error(facultyError.message);
+
+  let facultyId = faculty?.id;
+  if (!facultyId) {
+    const code = await nextCode("faculties", "FAC", "next_faculty_code");
+    const { data: createdFaculty, error: insertFacultyError } = await supabase
+      .from("faculties")
+      .insert({ university_id: values.universityId, code, name: values.faculty, status: values.status })
+      .select("id")
+      .single();
+    if (insertFacultyError) throw new Error(insertFacultyError.message);
+    facultyId = createdFaculty.id;
+  }
+
+  const { error } = await supabase
+    .from("majors")
+    .update({ faculty_id: facultyId, name: values.name, degree: values.degree, status: values.status, semester_fee: values.semesterFee })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  return { ok: true as const };
+}
+
 export async function importFacultyMajors(rows: Array<{ name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }>) {
   for (const row of rows) {
     await createFacultyMajor(row);

@@ -58,12 +58,22 @@ export function MasterCrudDialog({
 
   useEffect(() => {
     if (open) {
-      setValues(initialValues ?? {});
+      const nextValues = { ...(initialValues ?? {}) };
+      if (nextValues.semesterFee) {
+        nextValues.semesterFee = Number(nextValues.semesterFee.replace(/\./g, "")).toLocaleString("id-ID");
+      }
+      setValues(nextValues);
       setError("");
     }
   }, [open, initialValues]);
 
-  const update = (name: string, value: string) => setValues((current) => ({ ...current, [name]: value }));
+  const update = (name: string, value: string) => {
+    if (name === "semesterFee") {
+      const digits = value.replace(/\D/g, "");
+      value = digits ? Number(digits).toLocaleString("id-ID") : "";
+    }
+    setValues((current) => ({ ...current, [name]: value }));
+  };
   const submit = async () => {
     const missing = fields.find((field) => field.required !== false && !values[field.name]?.trim());
     if (missing) {
