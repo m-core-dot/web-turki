@@ -38,11 +38,11 @@ export default function JurusanPage() {
     if (validRows.length === 0 || importError) return;
     setImporting(true);
     try {
-      await importFacultyMajors(validRows);
-      const result = await fetchFacultyMajors();
-      if (result.ok) setItems(result.data);
+      const result = await importFacultyMajors(validRows);
+      const refreshed = await fetchFacultyMajors();
+      if (refreshed.ok) setItems(refreshed.data);
       setImportOpen(false);
-      toast({ title: "Import berhasil", description: `${validRows.length} data berhasil disimpan ke database.`, variant: "success" });
+      toast({ title: "Import berhasil", description: `${result.updated} data diperbarui, ${result.created} data baru ditambahkan.`, variant: "success" });
     } catch (importProcessError) {
       setImportError(importProcessError instanceof Error ? importProcessError.message : "Import gagal diproses.");
     } finally {

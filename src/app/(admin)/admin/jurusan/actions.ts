@@ -112,10 +112,63 @@ export async function updateFacultyMajor(id: string, values: { name: string; uni
 }
 
 export async function importFacultyMajors(rows: Array<{ name: string; universityId: string; faculty: string; degree: string; status: "active" | "inactive"; semesterFee: number | null }>) {
+  const supabase = getSupabaseAdminClient();
+  let created = 0;
+  let updated = 0;
+
   for (const row of rows) {
-    await createFacultyMajor(row);
+    const { data: faculty, error: facultyError } = await supabase
+      .from("faculties")
+      .select("id")
+      .eq("university_id", row.universityId)
+      .eq("name", row.faculty)
+      .maybeSingle();
+    if (facultyError) throw new Error(facultyError.message);
+
+    let facultyId = faculty?.id;
+    if (!facultyId) {
+      const code = await nextCode("faculties", "FAC", "next_faculty_code");
+      const { data: createdFaculty, error: insertFacultyError } = await supabase
+        .from("faculties")
+        .insert({ university_id: row.universityId, code, name: row.faculty, status: row.status })
+        .select("id")
+        .single();
+      if (insertFacultyError) throw new Error(insertFacultyError.message);
+      facultyId = createdFaculty.id;
+    }
+
+    const { data: existingMajor, error: majorLookupError } = await supabase
+      .from("majors")
+      .select("id")
+      .eq("faculty_id", facultyId)
+      .eq("name", row.name)
+      .eq("degree", row.degree)
+      .maybeSingle();
+    if (majorLookupError) throw new Error(majorLookupError.message);
+
+    if (existingMajor) {
+      const { error } = await supabase
+        .from("majors")
+        .update({ status: row.status, semester_fee: row.semesterFee })
+        .eq("id", existingMajor.id);
+      if (error) throw new Error(error.message);
+      updated += 1;
+    } else {
+      const majorCode = await nextCode("majors", "MJR", "next_major_code");
+      const { error } = await supabase.from("majors").insert({
+        faculty_id: facultyId,
+        code: majorCode,
+        name: row.name,
+        degree: row.degree,
+        status: row.status,
+        semester_fee: row.semesterFee,
+      });
+      if (error) throw new Error(error.message);
+      created += 1;
+    }
   }
-  return { ok: true as const, count: rows.length };
+
+  return { ok: true as const, count: rows.length, created, updated };
 }
 
 export async function fetchFacultyMajors() {

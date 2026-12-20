@@ -43,6 +43,7 @@ export default function UniversitasPage() {
       id: editing?.id,
       name: values.name,
       city: values.city,
+      universityType: values.universityType as University["universityType"],
       status: values.status as University["status"],
     });
     if (!result.ok) {
@@ -136,7 +137,7 @@ export default function UniversitasPage() {
                 </div>
               ),
             },
-            { key: "city", label: "Kota", render: (x) => x.city },
+            { key: "city", label: "Kota", render: (x) => x.city }, { key: "universityType", label: "Jenis", render: (x) => <Badge variant="outline">{x.universityType === "public" ? "Negeri" : "Swasta"}</Badge> },
             { key: "faculties", label: "Fakultas", render: (x) => x.faculties },
             { key: "majors", label: "Jurusan", render: (x) => x.majors },
             { key: "intakes", label: "Intake", render: (x) => x.intakes },
@@ -216,6 +217,10 @@ export default function UniversitasPage() {
                   <p className="mt-1 font-semibold">{selected.city}</p>
                 </div>
                 <div className="rounded-lg border border-border bg-background-alt/40 p-4">
+                  <p className="text-xs text-muted">Jenis universitas</p>
+                  <p className="mt-1 font-semibold">{selected.universityType === "public" ? "Negeri" : "Swasta"}</p>
+                </div>
+                <div className="rounded-lg border border-border bg-background-alt/40 p-4">
                   <p className="text-xs text-muted">Status</p>
                   <p className="mt-1">
                     <Badge
@@ -257,8 +262,8 @@ export default function UniversitasPage() {
         description="Data universitas disimpan ke Supabase."
         initialValues={
           editing
-            ? { name: editing.name, city: editing.city, status: editing.status }
-            : { status: "active" }
+            ? { name: editing.name, city: editing.city, universityType: editing.universityType, status: editing.status }
+            : { universityType: "public", status: "active" }
         }
         fields={[
           {
@@ -267,6 +272,15 @@ export default function UniversitasPage() {
             placeholder: "Contoh: Istanbul University",
           },
           { name: "city", label: "Kota", placeholder: "Contoh: Istanbul" },
+          {
+            name: "universityType",
+            label: "Jenis universitas",
+            type: "select",
+            options: [
+              { value: "public", label: "Negeri" },
+              { value: "private", label: "Swasta" },
+            ],
+          },
           {
             name: "status",
             label: "Status",
