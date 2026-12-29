@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   UserPlus,
   Clock,
@@ -15,33 +16,40 @@ type StatItem = {
   change?: string;
   positive?: boolean;
   Icon: LucideIcon;
+  href: string;
 };
 
 function StatCard({ stat }: { stat: StatItem }) {
   const { Icon } = stat;
 
   return (
-    <Card className="relative overflow-hidden">
-      <div className="flex items-start justify-between">
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-muted">{stat.label}</p>
-          <p className="text-2xl font-bold tabular-nums text-foreground">
-            {stat.value.toLocaleString("id-ID")}
-          </p>
-          {stat.change && (
-            <div className="flex items-center gap-1">
-              {stat.positive && <TrendingUp className="h-3.5 w-3.5 text-success-600" />}
-              <span className={stat.positive ? "text-xs text-success-600" : "text-xs text-muted"}>
-                {stat.change}
-              </span>
-            </div>
-          )}
+    <Link
+      href={stat.href}
+      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+      aria-label={`Buka ${stat.label}`}
+    >
+      <Card className="relative overflow-hidden transition-shadow duration-200 group-hover:shadow-md">
+        <div className="flex items-start justify-between">
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-muted">{stat.label}</p>
+            <p className="text-2xl font-bold tabular-nums text-foreground">
+              {stat.value.toLocaleString("id-ID")}
+            </p>
+            {stat.change && (
+              <div className="flex items-center gap-1">
+                {stat.positive && <TrendingUp className="h-3.5 w-3.5 text-success-600" />}
+                <span className={stat.positive ? "text-xs text-success-600" : "text-xs text-muted"}>
+                  {stat.change}
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50">
+            <Icon className="h-5 w-5 text-primary-700" />
+          </div>
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50">
-          <Icon className="h-5 w-5 text-primary-700" />
-        </div>
-      </div>
-    </Card>
+      </Card>
+    </Link>
   );
 }
 
@@ -94,24 +102,28 @@ export async function StatsSection() {
       change: `+${monthlyRegistrations ?? 0} bulan ini`,
       positive: (monthlyRegistrations ?? 0) > 0,
       Icon: UserPlus,
+      href: "/admin/registrasi",
     },
     {
       label: "Menunggu Review",
       value: pendingRegistrations ?? 0,
       change: `${todayPendingRegistrations ?? 0} baru hari ini`,
       Icon: Clock,
+      href: "/admin/registrasi?status=pending_review",
     },
     {
       label: "Dokumen Perlu Diperiksa",
       value: pendingDocuments ?? 0,
       change: "Antrean verifikasi dokumen",
       Icon: FileSearch,
+      href: "/admin/dokumen?status=pending_review",
     },
     {
       label: "Aplikasi Berjalan",
       value: (applications ?? []).length,
       change: `${universityIds.size} universitas`,
       Icon: GraduationCap,
+      href: "/admin/aplikasi",
     },
   ];
 

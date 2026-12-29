@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -57,12 +57,19 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const admissionActive = ADMIN_ADMISSION_NAV_ITEMS.some((item) => pathname.startsWith(item.href));
   const universityActive = ADMIN_UNIVERSITY_NAV_ITEMS.some((item) => pathname.startsWith(item.href));
-  const [admissionOpen, setAdmissionOpen] = useState(admissionActive);
+  const [admissionOpen, setAdmissionOpen] = useState(false);
   const systemActive = ADMIN_SYSTEM_NAV_ITEMS.some((item) => pathname.startsWith(item.href));
   const financeActive = pathname.startsWith("/admin/keuangan");
-  const [universityOpen, setUniversityOpen] = useState(universityActive);
-  const [financeOpen, setFinanceOpen] = useState(financeActive);
-  const [systemOpen, setSystemOpen] = useState(systemActive);
+  const [universityOpen, setUniversityOpen] = useState(false);
+  const [financeOpen, setFinanceOpen] = useState(false);
+  const [systemOpen, setSystemOpen] = useState(false);
+
+  useEffect(() => {
+    setAdmissionOpen(admissionActive);
+    setUniversityOpen(universityActive);
+    setFinanceOpen(financeActive);
+    setSystemOpen(systemActive);
+  }, [admissionActive, universityActive, financeActive, systemActive]);
 
   return (
     <>
