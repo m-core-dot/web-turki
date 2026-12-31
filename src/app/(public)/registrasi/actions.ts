@@ -17,6 +17,21 @@ type WilayahItem = { id: string; name: string };
 
 const WILAYAH_API_BASE = "https://emsifa.github.io/api-wilayah-indonesia/api";
 
+export async function getMajorSuggestions() {
+  const { data, error } = await getSupabaseAdminClient()
+    .from("majors")
+    .select("name")
+    .eq("status", "active")
+    .order("name");
+
+  if (error) return { majors: [] as string[] };
+  return {
+    majors: Array.from(
+      new Set((data ?? []).map((item) => item.name?.trim()).filter(Boolean))
+    ).sort(),
+  };
+}
+
 export async function getAddressSuggestions() {
   try {
     const provRes = await fetch(`${WILAYAH_API_BASE}/provinces.json`, {
