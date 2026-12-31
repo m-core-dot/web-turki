@@ -29,7 +29,7 @@ function formatBirthDate(value: string) {
 
 export default function RegistrasiPage() {
   const [step, setStep] = useState(0); const [submitted, setSubmitted] = useState(false); const [submitting, setSubmitting] = useState(false); const [submitError, setSubmitError] = useState("");
-  const [nikError, setNikError] = useState(""); const [paymentQuote, setPaymentQuote] = useState<{ baseAmount: number; uniqueCode: number; totalAmount: number } | null>(null); const [paymentProof, setPaymentProof] = useState<File | null>(null); const [paymentError, setPaymentError] = useState(""); const [nikAvailability, setNikAvailability] = useState<string | null>(null); const [nikChecking, setNikChecking] = useState(false);   const [emailError, setEmailError] = useState(""); const [emailTouched, setEmailTouched] = useState(false); const [cities, setCities] = useState<string[]>([]); const [provinces, setProvinces] = useState<string[]>([]); const [majorSuggestions, setMajorSuggestions] = useState<string[]>([]); const [addressSuggestions, setAddressSuggestions] = useState<"city" | "province" | null>(null); const [openMajorSuggestion, setOpenMajorSuggestion] = useState<number | null>(null); const [form, setForm] = useState<FormState>(initialForm);
+  const [nikError, setNikError] = useState(""); const [paymentQuote, setPaymentQuote] = useState<{ baseAmount: number; uniqueCode: number; totalAmount: number } | null>(null); const [paymentProof, setPaymentProof] = useState<File | null>(null); const [paymentError, setPaymentError] = useState(""); const [nikAvailability, setNikAvailability] = useState<string | null>(null); const [nikChecking, setNikChecking] = useState(false);   const [emailError, setEmailError] = useState(""); const [emailTouched, setEmailTouched] = useState(false); const [cities, setCities] = useState<string[]>([]); const [provinces, setProvinces] = useState<string[]>([]); const [majorSuggestions, setMajorSuggestions] = useState<Array<{ value: string; label: string }>>([]); const [addressSuggestions, setAddressSuggestions] = useState<"city" | "province" | null>(null); const [openMajorSuggestion, setOpenMajorSuggestion] = useState<number | null>(null); const [form, setForm] = useState<FormState>(initialForm);
   const cityBoxRef = useRef<HTMLDivElement>(null);
   const provinceBoxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -86,7 +86,7 @@ export default function RegistrasiPage() {
   const textInput = (key: string, label: string, placeholder: string, required = true, type = "text") => <Input label={label} required={required} type={type} value={typeof form[key] === "string" ? form[key] : ""} onChange={(event) => update(key, event.target.value, type)} maxLength={key === "nik" ? 16 : undefined} inputMode={key === "nik" ? "numeric" : undefined} placeholder={placeholder} error={key === "nik" ? nikError : undefined} helperText={key === "nik" ? nikAvailability ?? (nikChecking ? "Memeriksa ketersediaan NIK..." : undefined) : undefined} />;
   const filteredCities = cities.filter((city) => city.toLowerCase().includes(String(form.regency).toLowerCase()));
   const filteredProvinces = provinces.filter((province) => province.toLowerCase().includes(String(form.province).toLowerCase()));
-  const filteredMajors = majorSuggestions.filter((major) => major.toLowerCase().includes(String(form.majors[openMajorSuggestion ?? 0] ?? "").toLowerCase()));
+  const filteredMajors = majorSuggestions.filter((major) => major.label.toLowerCase().includes(String(form.majors[openMajorSuggestion ?? 0] ?? "").toLowerCase()));
   const majorInput = (index: number) => (
     <div className="space-y-1.5">
       <label htmlFor={`pilihan-${index + 1}`} className="block text-sm font-medium text-foreground">Pilihan {index + 1}</label>
@@ -105,12 +105,11 @@ export default function RegistrasiPage() {
         {openMajorSuggestion === index && filteredMajors.length > 0 && (
           <div id={`pilihan-${index + 1}-options`} role="listbox" className="absolute z-20 mt-1 max-h-52 w-full overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-dropdown">
             {filteredMajors.map((major) => (
-              <button type="button" role="option" aria-selected={false} key={major} onMouseDown={(event) => event.preventDefault()} onClick={() => { updateMajor(index, major); setOpenMajorSuggestion(null); }} className="block w-full rounded-md px-3 py-2 text-left text-sm text-foreground hover:bg-background-alt">{major}</button>
+              <button type="button" role="option" aria-selected={false} key={major.value} onMouseDown={(event) => event.preventDefault()} onClick={() => { updateMajor(index, major.value); setOpenMajorSuggestion(null); }} className="block w-full rounded-md px-3 py-2 text-left text-sm text-foreground hover:bg-background-alt">{major.label}</button>
             ))}
           </div>
         )}
       </div>
-      <p className="text-xs text-muted">Pilih dari sugesti atau ketik jurusan secara manual.</p>
     </div>
   );
   const reviewSections = [

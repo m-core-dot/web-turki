@@ -20,16 +20,20 @@ const WILAYAH_API_BASE = "https://emsifa.github.io/api-wilayah-indonesia/api";
 export async function getMajorSuggestions() {
   const { data, error } = await getSupabaseAdminClient()
     .from("majors")
-    .select("name")
+    .select("name, degree")
     .eq("status", "active")
     .order("name");
 
-  if (error) return { majors: [] as string[] };
-  return {
-    majors: Array.from(
-      new Set((data ?? []).map((item) => item.name?.trim()).filter(Boolean))
-    ).sort(),
-  };
+  if (error) return { majors: [] as Array<{ value: string; label: string }> };
+  const suggestions = new Map<string, { value: string; label: string }>();
+  for (const item of data ?? []) {
+    const name = item.name?.trim();
+    if (!name) continue;
+    const degree = item.degree?.trim();
+    const value = degree ? `${name} (${degree})` : name;
+    suggestions.set(value, { value, label: degree ? `${name} (${degree})` : name });
+  }
+  return { majors: Array.from(suggestions.values()).sort((a, b) => a.label.localeCompare(b.label)) };
 }
 
 export async function getAddressSuggestions() {
@@ -123,12 +127,20 @@ export async function submitPublicRegistration(values: Record<string, string | s
     let driveMetadata: { fileId: string; webViewLink: string; fileName: string } | null = null;
     if (appsScriptUrl && token) {
       const response = await fetch(appsScriptUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, registrationNumber: `pending-${crypto.randomUUID()}`, studentName: String(values.fullName ?? ""), batch: new Date().getFullYear(), category: "bukti_pembayaran", fileName: proof.name, mimeType: proof.type, base64: proof.data }), cache: "no-store" });
-      const result = await response.json() as { ok?: boolean; message?: string; fileId?: string; webViewLink?: string; fileName?: string };
-      if (!response.ok || !result.ok || !result.fileId || !result.webViewLink) return { ok: false as const, message: result.message || "Bukti pembayaran gagal disimpan ke Google Drive." };
-      driveMetadata = { fileId: result.fileId, webViewLink: result.webViewLink, fileName: result.fileName || proof.name };
-    } else {
+      let result: { ok?: boolean; message?: string; fileId?: string; webViewLink?: string; fileName?: string } = {};
+      try {
+        result = await response.json() as typeof result;
+      } catch {
+        result = {};
+      }
+      if (response.ok && result.ok && result.fileId && result.webViewLink) {
+        driveMetadata = { fileId: result.fileId, webViewLink: result.webViewLink, fileName: result.fileName || proof.name };
+      }
+    }
+
+    if (!driveMetadata) {
       const upload = await admin.storage.from("registration-proofs").upload(storagePath, Buffer.from(proof.data, "base64"), { contentType: proof.type, upsert: false });
-      if (upload.error) return { ok: false as const, message: "Bukti pembayaran gagal diunggah." };
+      if (upload.error) return { ok: false as const, message: "Bukti pembayaran gagal diunggah. Periksa konfigurasi Google Drive atau bucket registration-proofs." };
     }
     const { count } = await admin.from("registrations").select("id", { count: "exact", head: true });
     const uniqueCode = (count ?? 0) + 1;
