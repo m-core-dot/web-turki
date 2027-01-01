@@ -1,7 +1,7 @@
 "use server";
 
 import { getSupabaseAdminClient, getSupabaseServerClient, defaultPassword } from "@/lib/supabase/server";
-import { sendRegistrationApprovedWhatsApp } from "@/lib/omnichat";
+import { sendRegistrationApprovedWhatsApp, sendRegistrationRejectedWhatsApp } from "@/lib/omnichat";
 
 async function writeAuditLog(action: string, target: string) {
   const admin = getSupabaseAdminClient();
@@ -141,7 +141,7 @@ export async function uploadParticipantDocument(registrationNumber: string, docu
 
 export async function rejectRegistration(registrationNumber: string) {
   const supabase = getSupabaseAdminClient();
-  const { data: registration, error: lookupError } = await supabase.from("registrations").select("id, status").eq("registration_number", registrationNumber).single();
+  const { data: registration, error: lookupError } = await supabase.from("registrations").select("id, status, full_name, whatsapp_phone").eq("registration_number", registrationNumber).single();
   if (lookupError || !registration) return { ok: false as const, message: "Registrasi tidak ditemukan." };
   if (registration.status === "approved") return { ok: false as const, message: "Registrasi sudah disetujui sebelumnya." };
   if (registration.status === "rejected") return { ok: false as const, message: "Registrasi sudah ditolak sebelumnya." };
@@ -152,7 +152,8 @@ export async function rejectRegistration(registrationNumber: string) {
     return { ok: false as const, message: "Status registrasi gagal diperbarui." };
   }
   await writeAuditLog("Menolak registrasi", registrationNumber);
-  return { ok: true as const };
+  const whatsapp = await sendRegistrationRejectedWhatsApp({ phone: registration.whatsapp_phone, participantName: registration.full_name, registrationNumber });
+  return { ok: true as const, whatsappSent: whatsapp.ok, whatsappMessage: whatsapp.ok ? undefined : whatsapp.message };
 }
 
 export async function approveRegistration(registrationNumber: string) {
