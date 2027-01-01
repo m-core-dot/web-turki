@@ -75,7 +75,11 @@ export async function getAddressSuggestions() {
 }
 
 export async function getPaymentQuote() {
-  const { count, error } = await getSupabaseAdminClient().from("registrations").select("id", { count: "exact", head: true });
+  const currentYear = new Date().getFullYear();
+  const { count, error } = await getSupabaseAdminClient()
+    .from("registrations")
+    .select("id", { count: "exact", head: true })
+    .eq("batch", currentYear);
   if (error) return { ok: false as const, message: "Nominal pembayaran belum dapat dihitung." };
   const uniqueCode = (count ?? 0) + 1;
   return { ok: true as const, baseAmount: 1500000, uniqueCode, totalAmount: 1500000 + uniqueCode };
@@ -142,7 +146,8 @@ export async function submitPublicRegistration(values: Record<string, string | s
       const upload = await admin.storage.from("registration-proofs").upload(storagePath, Buffer.from(proof.data, "base64"), { contentType: proof.type, upsert: false });
       if (upload.error) return { ok: false as const, message: "Bukti pembayaran gagal diunggah. Periksa konfigurasi Google Drive atau bucket registration-proofs." };
     }
-    const { count } = await admin.from("registrations").select("id", { count: "exact", head: true });
+    const currentYear = new Date().getFullYear();
+    const { count } = await admin.from("registrations").select("id", { count: "exact", head: true }).eq("batch", currentYear);
     const uniqueCode = (count ?? 0) + 1;
     const amount = 1500000 + uniqueCode;
     const { data, error } = await createRegistration(input, { amount, uniqueCode, proofFileName: driveMetadata?.fileName || proof.name, proofStoragePath: driveMetadata?.webViewLink || storagePath, proofDriveFileId: driveMetadata?.fileId, proofDriveUrl: driveMetadata?.webViewLink });
