@@ -139,11 +139,28 @@ export async function uploadParticipantDocument(registrationNumber: string, docu
   return { ok: true as const, fileName: result.fileName || fileName };
 }
 
+export async function rejectRegistration(registrationNumber: string) {
+  const supabase = getSupabaseAdminClient();
+  const { data: registration, error: lookupError } = await supabase.from("registrations").select("id, status").eq("registration_number", registrationNumber).single();
+  if (lookupError || !registration) return { ok: false as const, message: "Registrasi tidak ditemukan." };
+  if (registration.status === "approved") return { ok: false as const, message: "Registrasi sudah disetujui sebelumnya." };
+  if (registration.status === "rejected") return { ok: false as const, message: "Registrasi sudah ditolak sebelumnya." };
+
+  const { error } = await supabase.from("registrations").update({ status: "rejected" }).eq("id", registration.id).eq("status", registration.status);
+  if (error) {
+    console.error("Failed to reject registration", error);
+    return { ok: false as const, message: "Status registrasi gagal diperbarui." };
+  }
+  await writeAuditLog("Menolak registrasi", registrationNumber);
+  return { ok: true as const };
+}
+
 export async function approveRegistration(registrationNumber: string) {
   const supabase = getSupabaseAdminClient();
   const { data: registration, error: lookupError } = await supabase.from("registrations").select("id, email, nik, whatsapp_phone, status, full_name, batch, proof_file_name, proof_drive_file_id, proof_drive_url, proof_storage_path").eq("registration_number", registrationNumber).single();
   if (lookupError || !registration) return { ok: false as const, message: "Registrasi tidak ditemukan." };
   if (registration.status === "approved") return { ok: false as const, message: "Registrasi sudah disetujui sebelumnya." };
+  if (registration.status === "rejected") return { ok: false as const, message: "Registrasi sudah ditolak sebelumnya." };
   if (!registration.proof_file_name && !registration.proof_drive_file_id && !registration.proof_drive_url && !registration.proof_storage_path) {
     return { ok: false as const, message: "Bukti pendaftaran harus diisi terlebih dahulu sebelum registrasi disetujui." };
   }
