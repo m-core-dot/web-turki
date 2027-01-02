@@ -57,8 +57,10 @@ async function nextCode(table: "faculties" | "majors", prefix: "FAC" | "MJR", rp
 
 async function insertMajorWithUniqueCode(values: { facultyId: string; name: string; degree: string; academicYear: string | null; currency: "TRY" | "USD"; status: "active" | "inactive"; semesterFee: number | null }) {
   const supabase = getSupabaseAdminClient();
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const code = await nextCode("majors", "MJR", "next_major_code");
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    // The database RPC can return a stale sequence value, so use a unique fallback per attempt.
+    const generatedCode = await nextCode("majors", "MJR", "next_major_code");
+    const code = attempt === 0 ? generatedCode : `MJR-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 1_000_000).toString().padStart(6, "0")}`;
     const { error } = await supabase.from("majors").insert({
       faculty_id: values.facultyId,
       code,
