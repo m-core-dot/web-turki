@@ -44,7 +44,8 @@ export default function JurusanPage() {
       setImportOpen(false);
       toast({ title: "Import berhasil", description: `${result.updated} data diperbarui, ${result.created} data baru ditambahkan.`, variant: "success" });
     } catch (importProcessError) {
-      setImportError(importProcessError instanceof Error ? importProcessError.message : "Import gagal diproses.");
+      const message = importProcessError instanceof Error ? importProcessError.message : "Import gagal diproses.";
+      setImportError(message.includes("majors_code_key") || message.includes("duplicate key") ? "Import gagal: kode internal jurusan bentrok. Silakan coba lagi; data yang sama akan diperbarui otomatis." : message);
     } finally {
       setImporting(false);
     }

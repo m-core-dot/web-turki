@@ -23,17 +23,35 @@ export async function fetchUniversitiesForMajorForm() {
 }
 
 async function generateFallbackCode(table: "faculties" | "majors", prefix: "FAC" | "MJR") {
-  const { data, error } = await getSupabaseAdminClient().from(table).select("code").like("code", `${prefix}-%`).order("code", { ascending: false }).limit(1).maybeSingle();
+  const supabase = getSupabaseAdminClient();
+  const { data, error } = await supabase.from(table).select("code").like("code", `${prefix}-%`);
   if (error) throw new Error(error.message);
-  const current = Number(String(data?.code ?? "").replace(`${prefix}-`, "")) || 0;
-  return `${prefix}-${String(current + 1).padStart(3, "0")}`;
+
+  const usedCodes = new Set((data ?? []).map((item) => String(item.code)));
+  const numbers = [...usedCodes]
+    .map((code) => Number(code.replace(`${prefix}-`, "")))
+    .filter((number) => Number.isFinite(number));
+  let nextNumber = (numbers.length > 0 ? Math.max(...numbers) : 0) + 1;
+  let candidate = `${prefix}-${String(nextNumber).padStart(3, "0")}`;
+  while (usedCodes.has(candidate)) {
+    nextNumber += 1;
+    candidate = `${prefix}-${String(nextNumber).padStart(3, "0")}`;
+  }
+  return candidate;
 }
 
 async function nextCode(table: "faculties" | "majors", prefix: "FAC" | "MJR", rpcName: "next_faculty_code" | "next_major_code") {
   const supabase = getSupabaseAdminClient();
   const { data, error } = await supabase.rpc(rpcName);
-  if (!error && data) return String(data);
   if (error && !error.message.toLowerCase().includes("could not find the function")) throw new Error(error.message);
+
+  if (data) {
+    const candidate = String(data);
+    const { data: existing, error: lookupError } = await supabase.from(table).select("code").eq("code", candidate).maybeSingle();
+    if (lookupError) throw new Error(lookupError.message);
+    if (!existing) return candidate;
+  }
+
   return generateFallbackCode(table, prefix);
 }
 
