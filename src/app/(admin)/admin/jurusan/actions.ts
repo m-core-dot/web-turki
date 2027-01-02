@@ -55,6 +55,26 @@ async function nextCode(table: "faculties" | "majors", prefix: "FAC" | "MJR", rp
   return generateFallbackCode(table, prefix);
 }
 
+async function insertMajorWithUniqueCode(values: { facultyId: string; name: string; degree: string; academicYear: string | null; currency: "TRY" | "USD"; status: "active" | "inactive"; semesterFee: number | null }) {
+  const supabase = getSupabaseAdminClient();
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const code = await nextCode("majors", "MJR", "next_major_code");
+    const { error } = await supabase.from("majors").insert({
+      faculty_id: values.facultyId,
+      code,
+      name: values.name,
+      degree: values.degree,
+      academic_year: values.academicYear,
+      currency: values.currency,
+      status: values.status,
+      semester_fee: values.semesterFee,
+    });
+    if (!error) return;
+    if (!error.message.includes("majors_code_key")) throw new Error(error.message);
+  }
+  throw new Error("Tidak dapat membuat kode unik jurusan setelah beberapa percobaan.");
+}
+
 export async function createFacultyMajor(values: { name: string; universityId: string; faculty: string; degree: string; academicYear: string | null; currency: "TRY" | "USD"; status: "active" | "inactive"; semesterFee: number | null }) {
   const supabase = getSupabaseAdminClient();
   const { data: faculty, error: facultyError } = await supabase
@@ -88,17 +108,7 @@ export async function createFacultyMajor(values: { name: string; universityId: s
   } catch (codeError) {
     throw new Error(`Gagal membuat kode jurusan: ${codeError instanceof Error ? codeError.message : "kode tidak tersedia"}`);
   }
-  const { error: majorError } = await supabase.from("majors").insert({
-    faculty_id: facultyId,
-    code: majorCode,
-    name: values.name,
-    degree: values.degree,
-    academic_year: values.academicYear,
-    currency: values.currency,
-    status: values.status,
-    semester_fee: values.semesterFee,
-  });
-  if (majorError) throw new Error(majorError.message);
+  await insertMajorWithUniqueCode({ facultyId, name: values.name, degree: values.degree, academicYear: values.academicYear, currency: values.currency, status: values.status, semesterFee: values.semesterFee });
   return { ok: true as const };
 }
 
@@ -175,18 +185,7 @@ export async function importFacultyMajors(rows: Array<{ name: string; university
       if (error) throw new Error(error.message);
       updated += 1;
     } else {
-      const majorCode = await nextCode("majors", "MJR", "next_major_code");
-      const { error } = await supabase.from("majors").insert({
-        faculty_id: facultyId,
-        code: majorCode,
-        name: row.name,
-        degree: row.degree,
-        academic_year: row.academicYear,
-        currency: row.currency,
-        status: row.status,
-        semester_fee: row.semesterFee,
-      });
-      if (error) throw new Error(error.message);
+      await insertMajorWithUniqueCode({ facultyId, name: row.name, degree: row.degree, academicYear: row.academicYear, currency: row.currency, status: row.status, semesterFee: row.semesterFee });
       created += 1;
     }
   }
@@ -208,3 +207,4 @@ export async function fetchFacultyMajors() {
     }),
   };
 }
+
